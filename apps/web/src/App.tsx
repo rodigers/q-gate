@@ -49,17 +49,43 @@ export function AppShell() {
     content = <LandingPage navigate={navigate} />;
   }
 
+  const isLanding =
+    path !== "/merchant" &&
+    !path.startsWith("/pay/") &&
+    path !== "/vault" &&
+    path !== "/verify" &&
+    !path.startsWith("/verify/");
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA]">
+    <div className="relative flex min-h-screen flex-col bg-[#111112] text-[#F4F4F2]">
+      <div className="grain-overlay" aria-hidden="true" />
       <TopBar currentPath={path} navigate={navigate} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">{content}</main>
-      <footer className="border-t border-[#1D1D22] py-6 text-xs text-zinc-500">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-          <span>
-            Q-Gate — Post-Quantum Payment Gateway on QoreChain (powered by{" "}
-            <code className="text-zinc-300">QorePayGuard.sol</code>)
-          </span>
-          <span className="font-mono">qorechain-diana · EVM 9800</span>
+      {isLanding ? (
+        <main className="flex-1">{content}</main>
+      ) : (
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">{content}</main>
+      )}
+      <footer className="border-t border-[#232329] bg-[#0E0E10] py-8 text-xs text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.svg" alt="" width={18} height={18} className="h-4.5 w-4.5 opacity-80" />
+            <span>
+              <strong className="font-semibold text-zinc-300">Q-Gate.</strong> — Post-Quantum
+              Payment Gateway on QoreChain (powered by{" "}
+              <code className="text-zinc-300">QorePayGuard.sol</code>)
+            </span>
+          </div>
+          <div className="flex items-center gap-5 font-mono">
+            <a
+              href="https://github.com/rodigers/q-gate"
+              target="_blank"
+              rel="noreferrer"
+              className="text-zinc-400 transition hover:text-white"
+            >
+              GitHub ↗
+            </a>
+            <span>qorechain-diana · EVM 9800</span>
+          </div>
         </div>
       </footer>
     </div>

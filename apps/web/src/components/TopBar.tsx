@@ -68,7 +68,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
     typeof window !== "undefined" ? getQorexMobileDeepLink(window.location.href) : "";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#232329] bg-[#09090B]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#232329] bg-[#111112]/90 backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Primary Nav Row */}
         <div className="flex h-15 items-center justify-between gap-4">
@@ -76,11 +76,20 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="flex items-center gap-2.5 text-left"
+              className="group flex items-center gap-2.5 text-left"
             >
-              <img src="/logo.svg" alt="Q-Gate" width={28} height={28} className="h-7 w-7" />
-              <span className="text-[15px] font-semibold tracking-tight text-white">Q-Gate</span>
-              <span className="hidden rounded border border-[#27272A] bg-[#141418] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
+              <img
+                src="/logo.svg"
+                alt="Q-Gate"
+                width={28}
+                height={28}
+                className="h-7 w-7 transition-transform duration-200 group-hover:scale-[1.04]"
+              />
+              <span className="inline-flex items-baseline text-[16px] font-bold tracking-tight text-[#F4F4F2]">
+                Q-Gate
+                <span className="ml-0.5 inline-block h-1.5 w-1.5 bg-[#EF4423]" aria-hidden="true" />
+              </span>
+              <span className="hidden rounded border border-[#27272C] bg-[#17171A] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
                 diana · 9800
               </span>
             </button>
