@@ -1,0 +1,44 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "deploymentStatus": "deployed_and_verified",
+  "contractName": "QorePayGuard",
+  "contractAddress": "0xd1a8e0b314f827d151a1244670f4109544332623",
+  "fusdToken": "0x97143B771D34ddb9130b807b135Ae675A5a963CA",
+  "fusdDecimals": 6,
+  "deployerEvm": "0xC775c87Eac7B2086b476887242e605E1d8609eEA",
+  "deployerQor": "qor1ca6usl4v0vsgddrk3pey9es9u8vxp8h2nza4zx",
+  "precompiles": {
+    "pqcVerify": "0x0000000000000000000000000000000000000a01",
+    "pqcKeyStatus": "0x0000000000000000000000000000000000000a02"
+  },
+  "endpoints": {
+    "primaryEvmRpc": "https://evm-testnet.qore.host",
+    "secondaryEvmRpc": "https://evm-testnet-2.qore.host",
+    "primaryRest": "https://api-testnet.qore.host",
+    "secondaryRest": "https://api-testnet-2.qore.host",
+    "primaryConsensusRpc": "https://rpc-testnet.qore.host",
+    "explorer": "https://explore.qore.network"
+  },
+  "compiler": {
+    "solc": "0.8.28",
+    "optimizerEnabled": true,
+    "optimizerRuns": 200,
+    "viaIR": true,
+    "evmVersion": "paris"
+  },
+  "deployTxHash": "0x710d5335f5ef9771dcb2d239a519dde3e9ef492d5096e2980c624d1c04d348df",
+  "deployBlockNumber": "11168136",
+  "deployedAtIso": "2026-12-02T21:17:01.284Z",
+  "nativeHybridProofTxHash": "82C9F3F9FD3B68443D0864A8D8B76F4A5405A6BF15D5D23354BEB7A56DC06E2B",
+  "registerKemTxHash": "C108082F3D5B6B2BAC46C4CB10555349140195CA93649A157A0656793DE0F711",
+  "registerMerchantTxHash": "0x4fea49f379ea5b5e838953ee953de4c98a42a61cdb95ee5380266854eaf7f225",
+  "createInvoiceTxHash": "0xe2cc720fd508623c62554c87dbc9e2073b60a386cbf2fefc5ba65b77f36ab448",
+  "payInvoiceTxHash": "0x1fbb7ac0e21b29bb986ab571e69b8922447f38721fcf1573505702d008469694",
+  "withdrawWithPqcTxHash": "0xed538ec3ffdd93be3c32481637fae85d586bacd677071bcbbfd98797aeb72a90",
+  "withdrawWithPqcNativeHash": "4A5BE6C67322D70533EB4B98AE98EFAA11E9FDB74C29EC85E2A190F95FD734A2",
+  "sampleInvoiceId": "0x9edfa654ed9f2ae9b49024a83eef46daf05b5a81e65d20b859c0be67a4215543",
+  "sampleEnvelopeHash": "0xad5765f7ba72d1036c0915f73405193558b79bdc1a7ce0af0d9eebf808c67f81",
+  "classicalAttackBlockedError": "ClassicalKeyInsufficientForPQCAction",
+  "verifiedAtIso": "2026-12-02T21:18:43.594Z"
+}
