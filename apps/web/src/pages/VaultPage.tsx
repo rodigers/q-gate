@@ -252,11 +252,14 @@ export function VaultPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Quantum Vault &amp; Q-Day Attack Simulator</h1>
+          <h1 className="text-2xl font-bold text-white">
+            Q-Gate Quantum Vault &amp; Q-Day Attack Simulator
+          </h1>
           <p className="text-sm text-slate-400">
             Prove that a stolen classical <code className="text-rose-300">secp256k1</code> key
             cannot withdraw merchant balances or hijack payouts without{" "}
-            <code className="text-emerald-300">ML-DSA-87</code>.
+            <code className="text-emerald-300">ML-DSA-87</code> (powered by{" "}
+            <code className="text-slate-300">QorePayGuard.sol</code>).
           </p>
         </div>
         <button

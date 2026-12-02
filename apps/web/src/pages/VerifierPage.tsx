@@ -83,7 +83,7 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `qorepay-dual-rpc-proof-${report.query.slice(0, 12)}.json`;
+    a.download = `q-gate-dual-rpc-proof-${report.query.slice(0, 12)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -98,7 +98,7 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
               Zero Wallet Required · Independent Dual-Node Consensus
             </div>
             <h1 className="mt-2 text-2xl font-bold text-white">
-              Public Dual-RPC Proof Verifier
+              Q-Gate Public Dual-RPC Proof Verifier
             </h1>
             <p className="text-sm text-slate-400">
               Cross-checks <code className="text-cyan-300">api-testnet.qore.host</code> and{" "}

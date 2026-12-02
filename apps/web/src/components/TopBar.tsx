@@ -36,7 +36,7 @@ function CopyChip({ label, value }: { label: string; value: string }) {
       type="button"
       onClick={onCopy}
       title={`Copy ${value}`}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-xs font-mono text-slate-200 transition hover:border-cyan-500/60 hover:text-cyan-200"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0D1322] px-2.5 py-1 text-xs font-mono text-slate-200 transition hover:border-[#22D3EE]/60 hover:text-cyan-200"
     >
       <span className="text-[10px] uppercase tracking-wider text-slate-400">{label}</span>
       <span>{shortAddress(value, 7, 5)}</span>
@@ -79,7 +79,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
     typeof window !== "undefined" ? getQorexMobileDeepLink(window.location.href) : "";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060911]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070B14]/90 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Brand + Nav */}
@@ -89,20 +89,22 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
               onClick={() => navigate("/")}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 shadow-inner">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
+              <img
+                src="/logo.svg"
+                alt="Q-Gate Logo"
+                width={38}
+                height={38}
+                className="h-9.5 w-9.5 rounded-xl shadow-lg shadow-[#22D3EE]/10"
+              />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-base font-bold tracking-tight text-white">
-                    QorePay Guard
-                  </span>
-                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                  <span className="text-base font-bold tracking-tight text-white">Q-Gate</span>
+                  <span className="rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200">
                     qorechain-diana · 9800
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  ML-DSA-87 Guarded Settlement · ML-KEM-1024 Invoicing
+                  Post-Quantum Payment Gateway on QoreChain
                 </p>
               </div>
             </button>
@@ -115,8 +117,8 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                   onClick={() => navigate(item.path)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     isActive(item.path)
-                      ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-500/40"
-                      : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                      ? "bg-[#22D3EE]/15 text-[#22D3EE] ring-1 ring-[#22D3EE]/40"
+                      : "text-slate-300 hover:bg-[#0D1322] hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -132,7 +134,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                 type="button"
                 onClick={connect}
                 disabled={connecting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#8B5CF6] px-4 py-2 text-xs font-semibold text-[#070B14] shadow-lg shadow-[#22D3EE]/20 transition hover:brightness-110 disabled:opacity-60"
               >
                 <Wallet className="h-4 w-4" />
                 {connecting ? "Connecting QoreX..." : "Connect QoreX"}
@@ -145,7 +147,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                   type="button"
                   onClick={() => void refreshPosture()}
                   title="Refresh balances & quantum posture"
-                  className="rounded-lg border border-slate-700/80 bg-slate-900 p-1.5 text-slate-300 transition hover:border-cyan-500/60 hover:text-white"
+                  className="rounded-lg border border-slate-700/80 bg-[#0D1322] p-1.5 text-slate-300 transition hover:border-[#22D3EE]/60 hover:text-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
@@ -155,7 +157,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
         </div>
 
         {/* Live Quantum Posture Bar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-2 text-xs">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-[#0D1322]/90 px-3 py-2 text-xs">
           {connection ? (
             <>
               <div className="flex flex-wrap items-center gap-3">
@@ -184,7 +186,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
                     connection.evmWindow?.live
-                      ? "border border-cyan-500/40 bg-cyan-500/10 text-cyan-300"
+                      ? "border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE]"
                       : "border border-slate-600/60 bg-slate-800/80 text-slate-300"
                   }`}
                 >
@@ -205,7 +207,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                     })}
                   </b>{" "}
                   QOR ·{" "}
-                  <b className="text-emerald-300">
+                  <b className="text-[#22D3EE]">
                     {Number(formatUnits(fusdUnits, FUSD_DECIMALS)).toLocaleString("en-US", {
                       maximumFractionDigits: 2,
                     })}
@@ -217,11 +219,11 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void dispatchHybridProof()}
+                  onClick={() => void dispatchHybridProof("Q-Gate: Hybrid ML-DSA-87 Live Proof")}
                   disabled={sendingProof}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3 py-1 font-medium text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#8B5CF6]/50 bg-[#8B5CF6]/15 px-3 py-1 font-medium text-violet-200 transition hover:bg-[#8B5CF6]/25 disabled:opacity-50"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#22D3EE]" />
                   {sendingProof ? "Signing Hybrid Tx..." : "Send Hybrid-Signed Proof Tx"}
                 </button>
               </div>
@@ -235,7 +237,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                   }`}
                 />
                 {qorexDetected ? (
-                  <span>QoreX detected. Connect to view live ML-DSA-87 posture & EVM window.</span>
+                  <span>QoreX detected. Connect to view live ML-DSA-87 posture &amp; EVM window.</span>
                 ) : (
                   <span>
                     QoreX not detected in this browser.{" "}
@@ -243,7 +245,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                       href={QOREX_DOWNLOAD_URLS.chrome}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-cyan-400 underline hover:text-cyan-300"
+                      className="text-[#22D3EE] underline hover:text-cyan-300"
                     >
                       Install QoreX Extension
                     </a>{" "}
@@ -251,7 +253,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                     <button
                       type="button"
                       onClick={() => navigate("/verify")}
-                      className="text-emerald-400 underline hover:text-emerald-300"
+                      className="text-violet-300 underline hover:text-violet-200"
                     >
                       Dual-RPC Verifier
                     </button>
@@ -264,9 +266,9 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                   href={mobileDeepLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-cyan-500/50 hover:text-cyan-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070B14] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-[#22D3EE]/50 hover:text-cyan-200"
                 >
-                  <Smartphone className="h-3.5 w-3.5 text-cyan-400" />
+                  <Smartphone className="h-3.5 w-3.5 text-[#22D3EE]" />
                   Open in QoreX Mobile
                 </a>
               )}
@@ -296,7 +298,7 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
               <button
                 type="button"
                 onClick={() => navigate(`/verify/${lastHybridProof.txHash}`)}
-                className="font-semibold text-cyan-300 underline"
+                className="font-semibold text-[#22D3EE] underline"
               >
                 Inspect in Dual-RPC Verifier
               </button>

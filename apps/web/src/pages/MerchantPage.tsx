@@ -195,7 +195,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
 
       if (enableQoreSeal) {
         const memo: PrivateInvoiceMemo = {
-          title: memoTitle.trim() || "QorePay Guard Invoice",
+          title: memoTitle.trim() || "Q-Gate Private Invoice",
           orderRef: memoRef.trim() || "REF-001",
           buyerNote: memoNote.trim(),
           lineItems: [
@@ -283,7 +283,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Merchant Portal</h1>
+          <h1 className="text-2xl font-bold text-white">Q-Gate Merchant Portal</h1>
           <p className="text-sm text-slate-400">
             Create quantum-guarded payment links with client-side QoreSeal (ML-KEM-1024) invoice
             encryption.

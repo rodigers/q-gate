@@ -1,6 +1,6 @@
-# AI_USAGE.md — AI-Native Engineering Log & Verification Report
+# AI_USAGE.md — Q-Gate AI-Native Engineering Log & Verification Report
 
-**Project:** QorePay Guard  
+**Project:** Q-Gate — *Post-Quantum Payment Gateway on QoreChain* (powered by [`QorePayGuard.sol`](contracts/QorePayGuard.sol))  
 **Target Track:** Quantum Pass + Best AI-Native Build  
 **Network:** QoreChain Testnet (`qorechain-diana`, EVM Chain ID `9800`)
 
@@ -8,7 +8,7 @@
 
 ## 1. AI-Native Engineering Workflow Architecture
 
-Rather than prompting an LLM to generate isolated boilerplate, QorePay Guard was engineered using a **strict 6-phase spec-driven workflow** grounded in live on-chain verification and official TypeScript declarations:
+Rather than prompting an LLM to generate isolated boilerplate, **Q-Gate** (powered by `QorePayGuard.sol`) was engineered using a **strict 6-phase spec-driven workflow** grounded in live on-chain verification and official TypeScript declarations:
 
 1. **Phase 0 — Grounded Discovery (`build-before-qday` + `.d.ts` + `@qorechain/mcp`):**
    - Inspected `workshop-1` (`03-hybrid-inspector`), `workshop-2` (`01-qday-vault/src/QDayVault.sol`, `test/QDayVault.t.sol`, `audit/README.md`), and `workshop-3` (`01-qoreseal/seal.mjs`).

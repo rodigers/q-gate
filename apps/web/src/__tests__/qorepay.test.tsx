@@ -194,8 +194,8 @@ describe("Frontend 5-screen navigation & wallet-free verifier", () => {
   it("renders landing page and navigates to wallet-free Dual-RPC Verifier", () => {
     window.history.pushState(null, "", "/");
     render(<App />);
-    expect(screen.getAllByText(/Q-Day/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Q-Gate/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole("button", { name: /Dual-RPC Verifier/i })[0]);
-    expect(screen.getByText(/Public Dual-RPC Proof Verifier/i)).toBeTruthy();
+    expect(screen.getByText(/Q-Gate Public Dual-RPC Proof Verifier/i)).toBeTruthy();
   });
 });

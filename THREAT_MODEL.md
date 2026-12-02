@@ -1,5 +1,6 @@
-# QorePay Guard — Formal Post-Quantum Threat Model & Security Architecture
+# Q-Gate — Formal Post-Quantum Threat Model & Security Architecture
 
+**Project:** Q-Gate — *Post-Quantum Payment Gateway on QoreChain* (powered by [`QorePayGuard.sol`](contracts/QorePayGuard.sol))  
 **Target Network:** QoreChain `qorechain-diana` (Native Chain ID: `qorechain-diana`, EVM Chain ID: `9800`)  
 **Scope:** [`QorePayGuard.sol`](contracts/QorePayGuard.sol), Client Cryptography (`qorex.ts`, `qoreseal.ts`), Dual-RPC Browser Verifier (`dualRpcVerifier.ts`), Deployment & Key Hygiene.
 
@@ -9,7 +10,7 @@
 
 Traditional EVM payment gateways and escrow contracts rely solely on **ECDSA (`secp256k1`)** `msg.sender` authentication. If an attacker compromises a merchant's classical private key — either today through phishing/device compromise or on **Q-Day** via Shor's algorithm running on a cryptanalytically relevant quantum computer (CRQC) — the attacker can immediately drain merchant escrow balances or hijack payout addresses.
 
-**QorePay Guard** enforces a **post-quantum defense-in-depth architecture**:
+**Q-Gate** (powered by `QorePayGuard.sol`) enforces a **post-quantum defense-in-depth architecture**:
 1. **Settlement Invariant:** Even with 100% control over a merchant's classical `secp256k1` key, an attacker **cannot** withdraw settled balances or rotate the merchant's payout address without a valid **ML-DSA-87 (NIST FIPS 204)** signature verified on-chain by QoreChain's native precompiles (`0x...0a01`, `0x...0a02`).
 2. **Confidentiality Invariant:** Commercial invoice details (line items, PO references, buyer instructions) are encrypted client-side using **QoreSeal (ML-KEM-1024 + X25519)** so plaintext never appears on-chain or in RPC logs, while `keccak256(envelope)` binds ciphertext integrity on-chain.
 3. **Verification Invariant:** Public settlement verification requires zero wallet connection and cross-checks two independent QoreChain nodes (`api-testnet.qore.host` and `api-testnet-2.qore.host`) concurrently to detect RPC tampering or stale views.

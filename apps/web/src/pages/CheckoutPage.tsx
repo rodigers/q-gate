@@ -199,7 +199,7 @@ export function CheckoutPage({
 
   async function handleAnchorHybridReceipt() {
     if (!invoice) return;
-    const res = await dispatchHybridProof(`QorePayGuard:Receipt:${invoice.id.slice(0, 18)}`);
+    const res = await dispatchHybridProof(`Q-Gate Receipt:${invoice.id.slice(0, 18)}`);
     if (res) {
       setHybridReceiptHash(res.txHash);
     }
@@ -238,19 +238,20 @@ export function CheckoutPage({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
-        {/* Header */}
+        {/* Stripe-grade Q-Gate Checkout Header */}
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
-                QorePay Guard Checkout
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <img src="/logo.svg" alt="Q-Gate" width={24} height={24} className="h-6 w-6 rounded-md" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">
+                Q-Gate Checkout
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   invoice.status === 2
                     ? "bg-emerald-500/15 text-emerald-300"
                     : invoice.status === 1
-                      ? "bg-cyan-500/15 text-cyan-300"
+                      ? "bg-[#22D3EE]/15 text-[#22D3EE]"
                       : "bg-rose-500/15 text-rose-300"
                 }`}
               >
@@ -396,9 +397,12 @@ export function CheckoutPage({
           </button>
         ) : invoice.status === 2 ? (
           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-300 font-semibold">
-              <CheckCircle2 className="h-5 w-5" />
-              Payment Settled into Merchant&apos;s Quantum-Guarded Vault
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-emerald-300 font-semibold">
+                <CheckCircle2 className="h-5 w-5" />
+                Q-Gate Verifiable Receipt · Settled into Guarded Vault
+              </div>
+              <img src="/logo.svg" alt="Q-Gate Verified" width={22} height={22} className="h-5.5 w-5.5" />
             </div>
             <div className="grid gap-2 text-xs sm:grid-cols-2">
               <div>

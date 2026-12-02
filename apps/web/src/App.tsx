@@ -53,9 +53,10 @@ export function AppShell() {
     <div className="quantum-grid min-h-screen flex flex-col">
       <TopBar currentPath={path} navigate={navigate} />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{content}</main>
-      <footer className="border-t border-slate-800/70 bg-[#060911]/80 py-5 text-center text-xs text-slate-500">
-        QorePay Guard · Built for QoreChain Build Before Q-Day · qorechain-diana Testnet (EVM 9800) ·
-        Testnet assets hold no real value
+      <footer className="border-t border-slate-800/70 bg-[#070B14]/85 py-5 text-center text-xs text-slate-500">
+        Q-Gate — Post-Quantum Payment Gateway on QoreChain (powered by{" "}
+        <code className="text-slate-300">QorePayGuard.sol</code>) · qorechain-diana Testnet (EVM
+        9800)
       </footer>
     </div>
   );

@@ -21,6 +21,8 @@ out/
 broadcast/
 apps/web/dist/
 apps/web/.vite/
+.vercel/
+apps/web/.vercel/
 *.tsbuildinfo
 
 # Logs & OS
