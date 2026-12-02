@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Secrets & Environment (NEVER commit real keys, mnemonics, or QRC1 codes)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+.qore-testnet-secrets.json
+
+# Build & Test Artifacts
+cache/
+artifacts/
+typechain-types/
+ignition/deployments/
+coverage/
+out/
+broadcast/
+apps/web/dist/
+apps/web/.vite/
+*.tsbuildinfo
+
+# Logs & OS
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
