@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Download, ExternalLink } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Loader2,
+  Search,
+  Server,
+  ShieldCheck,
+} from "lucide-react";
 import type { Hex } from "viem";
 import { useQorePay } from "../context/QorePayContext";
 import {
@@ -17,7 +26,7 @@ import {
 
 export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
   const { contractAddress } = useQorePay();
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState<string>(initialQuery);
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<DualRpcVerificationReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,8 +38,8 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
         setError("Enter a 64-hex transaction hash or 32-byte invoice ID.");
         return;
       }
-      setError(null);
       setBusy(true);
+      setError(null);
       try {
         if (/^0x[0-9a-fA-F]{64}$/.test(clean)) {
           const invReport = await verifyByInvoiceIdDualRpc(clean as Hex, contractAddress);
@@ -62,34 +71,43 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
 
   function downloadJsonProof() {
     if (!report) return;
-    const json = JSON.stringify(
-      report,
-      (_k, v) => (typeof v === "bigint" ? v.toString() : v),
-      2
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          report,
+          (_k, v) => (typeof v === "bigint" ? v.toString() : v),
+          2
+        ),
+      ],
+      { type: "application/json" }
     );
-    const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `q-gate-dual-rpc-proof-${report.query.slice(0, 12)}.json`;
+    a.download = `q-gate-dual-rpc-proof-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-hairline pb-5">
-        <h1 className="text-2xl font-semibold text-primary">Q-Gate Public Dual-RPC Proof Verifier</h1>
-        <p className="mt-1 text-sm text-secondary">
-          Zero wallet required. Queries <code className="text-primary">api-testnet.qore.host</code>{" "}
-          and <code className="text-primary">api-testnet-2.qore.host</code> concurrently to verify
-          block height, <code className="text-primary">PQCHybridSignature</code>,{" "}
-          <code className="text-primary">pqc_hybrid_verify</code>, and invoice finality.
+      {/* Header */}
+      <div>
+        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EF4423]">
+          Wallet-Free Audit
+        </div>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-primary">
+          Q-Gate Public Dual-RPC Proof Verifier
+        </h1>
+        <p className="mt-1.5 text-sm text-secondary">
+          Cross-check any transaction hash or invoice ID across both independent{" "}
+          <code className="font-mono text-xs text-primary">qorechain-diana</code> nodes in parallel
+          — no wallet needed.
         </p>
       </div>
 
-      {/* Search Bar & Live Proof Presets */}
-      <section className="surface-card space-y-4 rounded-xl p-6">
+      {/* Consumer Search & Quick Presets */}
+      <section className="surface-card space-y-4 rounded-3xl p-6">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -97,25 +115,35 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
           }}
           className="flex flex-wrap gap-2.5"
         >
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Paste invoiceId (0x...) or native/EVM txHash (64 hex chars)"
-            className="input-field min-w-[260px] flex-1 rounded-md px-3.5 py-2.5 font-mono text-xs"
-          />
+          <div className="surface-inset flex min-w-[260px] flex-1 items-center gap-2.5 rounded-full px-4 py-2.5 focus-within:border-[#EF4423] focus-within:ring-2 focus-within:ring-[var(--ring-focus)]">
+            <Search className="h-4 w-4 shrink-0 text-muted" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Paste invoice ID (0x...) or native/EVM transaction hash"
+              className="w-full bg-transparent font-mono text-xs text-primary outline-none placeholder:font-sans placeholder:text-muted"
+            />
+          </div>
           <button
             type="submit"
             disabled={busy}
-            className="btn-primary rounded-full px-5 py-2.5 text-sm disabled:opacity-50"
+            className="btn-accent inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm disabled:opacity-50"
           >
-            {busy ? "Verifying..." : "Verify Dual-RPC"}
+            {busy ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Verifying…
+              </>
+            ) : (
+              "Verify Dual-RPC"
+            )}
           </button>
         </form>
 
         {(DIANA_DEPLOYMENT.nativeHybridProofTxHash ||
           !/^0x0+$/.test(DIANA_DEPLOYMENT.withdrawWithPqcTxHash)) && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-muted">Live testnet proofs:</span>
+            <span className="text-muted">Try a live proof:</span>
             {DIANA_DEPLOYMENT.nativeHybridProofTxHash && (
               <button
                 type="button"
@@ -123,9 +151,9 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.nativeHybridProofTxHash);
                   void runVerify(DIANA_DEPLOYMENT.nativeHybridProofTxHash);
                 }}
-                className="btn-secondary rounded-full px-2.5 py-1 text-xs"
+                className="btn-secondary rounded-full px-3 py-1 text-xs"
               >
-                Native Hybrid Tx
+                Native Hybrid Proof
               </button>
             )}
             {!/^0x0+$/.test(DIANA_DEPLOYMENT.withdrawWithPqcTxHash) && (
@@ -135,9 +163,9 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.withdrawWithPqcTxHash);
                   void runVerify(DIANA_DEPLOYMENT.withdrawWithPqcTxHash);
                 }}
-                className="btn-secondary rounded-full px-2.5 py-1 text-xs"
+                className="btn-secondary rounded-full px-3 py-1 text-xs"
               >
-                ML-DSA-87 Withdraw Tx
+                ML-DSA-87 Withdrawal
               </button>
             )}
             {!/^0x0+$/.test(DIANA_DEPLOYMENT.sampleInvoiceId) && (
@@ -147,7 +175,7 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.sampleInvoiceId);
                   void runVerify(DIANA_DEPLOYMENT.sampleInvoiceId);
                 }}
-                className="btn-secondary rounded-full px-2.5 py-1 text-xs"
+                className="btn-secondary rounded-full px-3 py-1 text-xs"
               >
                 Settled Invoice
               </button>
@@ -156,32 +184,46 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 animate-pop-in">
+          <div className="animate-pop-in rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
       </section>
 
       {report && (
-        <div className="space-y-6">
-          {/* Verdict Row */}
-          <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
-            <div className="flex items-start gap-3">
-              <span
-                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                  report.consensusMatched ? "bg-emerald-500" : "bg-red-500"
+        <div className="animate-pop-in space-y-6">
+          {/* Verdict Banner */}
+          <div
+            className={`surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 ${
+              report.consensusMatched
+                ? "border-emerald-500/35"
+                : "border-red-500/35"
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                  report.consensusMatched
+                    ? "bg-emerald-500/12 text-emerald-500"
+                    : "bg-red-500/12 text-red-500"
                 }`}
-              />
+              >
+                {report.consensusMatched ? (
+                  <CheckCircle2 className="h-5 w-5" />
+                ) : (
+                  <AlertTriangle className="h-5 w-5" />
+                )}
+              </div>
               <div>
-                <div className="text-sm font-semibold text-primary">
+                <div className="text-base font-bold text-primary">
                   {report.consensusMatched
-                    ? "Dual-RPC Consensus Verified Across Both Independent Diana Nodes"
+                    ? "Consensus Verified Across Both Diana Nodes"
                     : "Verification Discrepancy / Not Found"}
                 </div>
-                <div className="mt-0.5 font-mono text-xs text-secondary">
+                <div className="mt-0.5 text-xs text-secondary">
                   {report.mismatchReasons.length > 0
                     ? report.mismatchReasons.join(" · ")
-                    : `${report.queryType} · checked ${report.checkedAtIso}`}
+                    : `${report.queryType} · checked ${new Date(report.checkedAtIso).toLocaleTimeString()}`}
                 </div>
               </div>
             </div>
@@ -189,20 +231,29 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
             <button
               type="button"
               onClick={downloadJsonProof}
-              className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs"
+              className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
               Export JSON Proof
             </button>
           </div>
 
-          {/* Side-by-Side Node Telemetry */}
-          <div className="surface-card grid divide-y divide-[var(--border-hairline)] rounded-xl md:grid-cols-2 md:divide-x md:divide-y-0">
+          {/* Side-by-Side Independent Nodes */}
+          <div className="grid gap-4 md:grid-cols-2">
             {[report.primaryNode, report.secondaryNode].map((node, i) => (
-              <div key={i} className="space-y-2 p-5 text-xs">
+              <div key={i} className="surface-card space-y-3 rounded-2xl p-5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-primary">{node.nodeLabel}</span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-secondary">
+                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                    <Server className="h-4 w-4 text-secondary" />
+                    {node.nodeLabel}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      node.reachable
+                        ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                        : "bg-red-500/12 text-red-600 dark:text-red-400"
+                    }`}
+                  >
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         node.reachable ? "bg-emerald-500" : "bg-red-500"
@@ -211,9 +262,11 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                     {node.reachable ? "Online" : node.error ?? "Offline"}
                   </span>
                 </div>
-                <div className="font-mono text-[11px] text-muted">REST · {node.restUrl}</div>
-                <div className="font-mono text-[11px] text-muted">EVM · {node.evmRpcUrl}</div>
-                <div className="pt-1 font-mono tabular-nums text-primary">
+                <div className="space-y-1 font-mono text-[11px] text-muted">
+                  <div>REST · {node.restUrl}</div>
+                  <div>EVM · {node.evmRpcUrl}</div>
+                </div>
+                <div className="border-t border-hairline pt-2.5 font-mono text-xs font-semibold tabular-nums text-primary">
                   Cosmos #{node.height?.toLocaleString() ?? "—"} · EVM #
                   {node.evmBlockNumber?.toLocaleString() ?? "—"}
                 </div>
@@ -223,44 +276,47 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
 
           {/* Transaction Inspection */}
           {report.txPrimary && (
-            <div className="surface-card space-y-4 rounded-xl p-6 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-                <h2 className="text-sm font-semibold text-primary">
-                  Transaction Inspection ({report.txPrimary.kind})
-                </h2>
+            <div className="surface-card space-y-4 rounded-3xl p-6 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                  <h2 className="text-sm font-bold text-primary">
+                    Transaction Inspection ({report.txPrimary.kind})
+                  </h2>
+                </div>
                 <a
                   href={`${EXPLORER_BASE_URL}/tx/${report.txPrimary.hash}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-secondary underline hover:text-primary"
+                  className="inline-flex items-center gap-1 font-medium text-secondary underline decoration-[var(--border-strong)] underline-offset-4 hover:text-primary"
                 >
-                  explore.qore.network <ExternalLink className="h-3 w-3" />
+                  Open in Explorer <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
 
               <dl className="grid gap-4 sm:grid-cols-3">
-                <div>
+                <div className="surface-inset rounded-2xl p-3.5">
                   <dt className="text-muted">Execution Status</dt>
-                  <dd className="mt-1 font-mono text-primary">
-                    {report.txPrimary.success ? "SUCCESS (code 0)" : "FAILED"} · #
+                  <dd className="mt-1 font-semibold text-primary">
+                    {report.txPrimary.success ? "Success" : "Failed"} · Block #
                     {report.txPrimary.height}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-muted">PQCHybridSignature Extension</dt>
-                  <dd className="mt-1 font-mono text-primary">
+                <div className="surface-inset rounded-2xl p-3.5">
+                  <dt className="text-muted">PQCHybridSignature</dt>
+                  <dd className="mt-1 font-mono font-medium text-primary">
                     {report.txPrimary.pqcHybridPresent
-                      ? `Present (${report.txPrimary.pqcSignatureBytes} / ${MLDSA87_SIG_BYTES} B)`
-                      : "N/A (EVM Lane Tx)"}
+                      ? `${report.txPrimary.pqcSignatureBytes} / ${MLDSA87_SIG_BYTES} B`
+                      : "EVM Lane Tx"}
                   </dd>
                 </div>
-                <div>
-                  <dt className="text-muted">pqc_hybrid_verify Event</dt>
-                  <dd className="mt-1 font-mono text-emerald-600 dark:text-emerald-400">
+                <div className="surface-inset rounded-2xl p-3.5">
+                  <dt className="text-muted">PQC Verification</dt>
+                  <dd className="mt-1 font-medium text-emerald-600 dark:text-emerald-400">
                     {report.txPrimary.pqcHybridVerifiedEvent
-                      ? `verified (${report.txPrimary.pqcVerifiedAddress ?? ""})`
+                      ? "Verified on-chain"
                       : report.txPrimary.kind === "evm-tx"
-                        ? "Protected by EVM Window / Precompile"
+                        ? "Protected by Precompile"
                         : "Not emitted"}
                   </dd>
                 </div>
@@ -270,30 +326,30 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
 
           {/* Invoice Consensus Snapshot */}
           {report.invoicePrimary && (
-            <div className="surface-card space-y-4 rounded-xl p-6 text-xs">
-              <h2 className="border-b border-hairline pb-3 text-sm font-semibold text-primary">
-                On-Chain Invoice Consensus Snapshot
+            <div className="surface-card space-y-4 rounded-3xl p-6 text-xs">
+              <h2 className="border-b border-hairline pb-3 text-sm font-bold text-primary">
+                On-Chain Invoice Snapshot
               </h2>
               <dl className="grid gap-4 sm:grid-cols-2">
-                <div>
+                <div className="surface-inset rounded-2xl p-3.5">
                   <dt className="text-muted">Status</dt>
-                  <dd className="mt-1 font-medium text-emerald-600 dark:text-emerald-400">
+                  <dd className="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">
                     {INVOICE_STATUS_LABELS[report.invoicePrimary.status]}
                   </dd>
                 </div>
-                <div>
+                <div className="surface-inset rounded-2xl p-3.5">
                   <dt className="text-muted">Amount</dt>
-                  <dd className="mt-1 font-mono font-medium tabular-nums text-primary">
+                  <dd className="mt-1 font-bold tabular-nums text-primary">
                     {formatAssetAmount(report.invoicePrimary.token, report.invoicePrimary.amount)}
                   </dd>
                 </div>
-                <div>
+                <div className="surface-inset rounded-2xl p-3.5">
                   <dt className="text-muted">Merchant</dt>
                   <dd className="mt-1 break-all font-mono text-primary">
                     {report.invoicePrimary.merchant}
                   </dd>
                 </div>
-                <div>
+                <div className="surface-inset rounded-2xl p-3.5">
                   <dt className="text-muted">QoreSeal Hash</dt>
                   <dd className="mt-1 break-all font-mono text-secondary">
                     {report.invoicePrimary.encryptedEnvelopeHash}

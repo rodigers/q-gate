@@ -22,31 +22,31 @@ export function SessionSignerPanel({
   const hasLocalSigner = Boolean(sessionPrivateKey || sessionMnemonic || sessionRecoveryCode);
 
   return (
-    <div className="rounded-lg border border-hairline bg-[var(--bg-inset)]">
+    <div className="surface-inset overflow-hidden rounded-2xl">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs text-secondary transition hover:text-primary"
+        className="flex w-full items-center justify-between px-4 py-3 text-left text-xs text-secondary transition hover:text-primary"
       >
-        <span className="flex items-center gap-2.5">
-          <span className="font-medium">Session EVM / ML-DSA-87 Signer</span>
-          <span className="font-mono text-[11px] text-muted">
+        <span className="flex flex-wrap items-center gap-2.5">
+          <span className="font-semibold text-primary">Session EVM / ML-DSA-87 Signer</span>
+          <span className="rounded-full bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-muted">
             {hasLocalSigner
               ? "In-memory key active"
               : connection?.signArbitrarySupported
                 ? "QoreX native ready"
-                : "Optional testnet fallback for QoreX 0.3.x"}
+                : "Optional testnet fallback"}
           </span>
         </span>
         {open ? (
-          <ChevronUp className="h-3.5 w-3.5 text-muted" />
+          <ChevronUp className="h-4 w-4 text-muted" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 text-muted" />
+          <ChevronDown className="h-4 w-4 text-muted" />
         )}
       </button>
 
       {open && (
-        <div className="space-y-3 border-t border-hairline px-4 py-3.5 text-xs">
+        <div className="animate-pop-in space-y-3 border-t border-hairline px-4 py-4 text-xs">
           <p className="text-[11px] leading-relaxed text-secondary">
             QoreX 0.3.x supports native <code>signAndBroadcast</code> while EVM{" "}
             <code>eth_sendTransaction</code> and <code>signArbitrary</code> are staged for{" "}

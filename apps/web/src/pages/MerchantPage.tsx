@@ -1,5 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, RefreshCw } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { keccak256, parseEther, parseUnits, toBytes, type Address, type Hex } from "viem";
 import { QrCodeBox } from "../components/QrCodeBox";
 import { SessionSignerPanel } from "../components/SessionSignerPanel";
@@ -26,6 +39,13 @@ import {
   type SealedInvoicePackage,
 } from "../lib/qoreseal";
 
+const QUICK_AMOUNTS = ["0.05", "0.25", "1", "5"] as const;
+const EXPIRY_OPTIONS = [
+  { value: "1", label: "1 Hour" },
+  { value: "24", label: "24 Hours" },
+  { value: "168", label: "7 Days" },
+] as const;
+
 export function MerchantPage({ navigate }: { navigate: (path: string) => void }) {
   const {
     publicClient,
@@ -48,6 +68,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
   const [expiryHours, setExpiryHours] = useState("24");
   const [enableQoreSeal, setEnableQoreSeal] = useState(true);
   const [recipientQor, setRecipientQor] = useState("");
+  const [checkingKem, setCheckingKem] = useState(false);
   const [recipientKemStatus, setRecipientKemStatus] = useState<string>("");
   const [memoTitle, setMemoTitle] = useState("Security Audit Retainer — Milestone 1");
   const [memoRef, setMemoRef] = useState("ORD-2026-001");
@@ -102,16 +123,19 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
   }, [loadMerchantData]);
 
   async function handleCheckKem() {
-    setRecipientKemStatus("Querying /qorechain/pqc/v1/kem/...");
+    setCheckingKem(true);
+    setRecipientKemStatus("Looking up on-chain ML-KEM-1024 key…");
     try {
       const res = await checkRecipientKemRegistration(recipientQor.trim());
       setRecipientKemStatus(
         res.registered
-          ? `ML-KEM-1024 active (${res.keyBytes}B · block #${res.registeredHeight})`
+          ? `ML-KEM-1024 active (${res.keyBytes} B · block #${res.registeredHeight})`
           : "No on-chain KEM key — will seal with ephemeral hybrid keypair"
       );
     } catch (err) {
       setRecipientKemStatus(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCheckingKem(false);
     }
   }
 
@@ -228,7 +252,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
       setCreatedInvoiceId(invoiceId);
       setCreatedTxHash(hash);
       setSealedPkg(pkg);
-      setStatusMsg(`Payment link created · ${hash}`);
+      setStatusMsg(`Payment link created and anchored on-chain.`);
       await loadMerchantData();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -265,180 +289,299 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
       ? `${window.location.origin}/pay/${createdInvoiceId}`
       : "";
 
+  const expiryLabel =
+    EXPIRY_OPTIONS.find((o) => o.value === expiryHours)?.label ?? `${expiryHours}h`;
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-primary">Q-Gate Merchant Portal</h1>
-          <p className="mt-1 text-sm text-secondary">
-            Issue payment links in QOR or fUSD with client-side QoreSeal (ML-KEM-1024) invoice
-            encryption.
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EF4423]">
+            Merchant Studio
+          </div>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-primary">
+            Create a Payment Link
+          </h1>
+          <p className="mt-1.5 text-sm text-secondary">
+            Collect QOR or fUSD with encrypted QoreSeal invoices and quantum-locked settlement.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadMerchantData()}
-          className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs"
+          className="btn-secondary inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          Sync On-Chain
         </button>
       </div>
 
-      <SessionSignerPanel />
-
-      {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-700 dark:text-red-300 animate-pop-in">
-          {error}
-        </div>
-      )}
-      {statusMsg && (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 font-mono text-xs text-emerald-800 dark:text-emerald-200 animate-pop-in">
-          {statusMsg}
-        </div>
-      )}
-
-      {/* Merchant Registration Bar */}
+      {/* Merchant Status Banner */}
       <section className="surface-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-sm font-semibold text-primary">Merchant Settlement Registration</div>
-            <p className="text-xs text-secondary">
-              Verifies <code className="text-primary">pqcKeyStatus (0x...0a02)</code> on-chain and
-              binds your default settlement address.
-            </p>
-          </div>
-          {merchantInfo?.registered ? (
-            <div className="flex items-center gap-2 font-mono text-xs text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Registered · Nonce #{merchantInfo.pqcNonce.toString()} · Payout{" "}
-              {merchantInfo.payoutAddress.slice(0, 8)}…{merchantInfo.payoutAddress.slice(-4)}
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                merchantInfo?.registered
+                  ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                  : "bg-[var(--bg-elevated)] text-secondary"
+              }`}
+            >
+              <ShieldCheck className="h-5 w-5" />
             </div>
-          ) : (
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                {merchantInfo?.registered ? "Merchant Vault Active" : "Activate Merchant Vault"}
+                {merchantInfo?.registered && (
+                  <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    ML-DSA-87 Bound
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-secondary">
+                {merchantInfo?.registered
+                  ? `Nonce #${merchantInfo.pqcNonce.toString()} · Default settlement to ${merchantInfo.payoutAddress.slice(0, 8)}…${merchantInfo.payoutAddress.slice(-6)}`
+                  : "Bind your ML-DSA-87 key and default settlement address on QorePayGuard.sol."}
+              </p>
+            </div>
+          </div>
+
+          {!merchantInfo?.registered && (
             <div className="flex flex-wrap items-center gap-2">
               <input
                 value={payoutInput}
                 onChange={(e) => setPayoutInput(e.target.value)}
-                placeholder="Payout 0x..."
-                className="input-field w-72 rounded-md px-3 py-1.5 font-mono text-xs"
+                placeholder="Payout address 0x..."
+                className="input-field w-64 rounded-xl px-3.5 py-2 font-mono text-xs"
               />
               <button
                 type="button"
                 onClick={() => void handleRegisterMerchant()}
                 disabled={regBusy || !connection}
-                className="btn-primary rounded-full px-3.5 py-1.5 text-xs disabled:opacity-40"
+                className="btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs disabled:opacity-40"
               >
-                {regBusy ? "Registering..." : "Register Merchant"}
+                {regBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {regBusy ? "Registering…" : "Register Merchant"}
               </button>
             </div>
           )}
         </div>
       </section>
 
-      {/* Builder + Output Split */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <SessionSignerPanel />
+
+      {error && (
+        <div className="animate-pop-in rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-700 dark:text-red-300">
+          {error}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="animate-pop-in flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {/* Main Split: Consumer Payment Composer + Live Checkout Preview */}
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
         <form
           onSubmit={(e) => void handleCreateInvoice(e)}
-          className="surface-card space-y-5 rounded-xl p-6 lg:col-span-7"
+          className="surface-card space-y-6 rounded-3xl p-6 sm:p-7 lg:col-span-7"
         >
-          <div className="border-b border-hairline pb-3">
-            <h2 className="text-sm font-semibold text-primary">Create Payment Link</h2>
+          {/* Step 1: Asset Selector Cards */}
+          <div className="space-y-2.5">
+            <span className="text-xs font-semibold text-secondary">Settlement Asset</span>
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  { id: "QOR", title: "Native QOR", sub: "QoreChain native · 18 dec" },
+                  { id: "fUSD", title: "Fest USD (fUSD)", sub: "Testnet stablecoin · 6 dec" },
+                ] as const
+              ).map((item) => {
+                const selected = asset === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setAsset(item.id)}
+                    className={`rounded-2xl border p-3.5 text-left transition-all duration-150 active:scale-[0.985] ${
+                      selected
+                        ? "border-[#EF4423] bg-[var(--accent-soft)] shadow-xs"
+                        : "border-hairline bg-[var(--bg-inset)] hover:border-[var(--border-strong)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-primary">{item.title}</span>
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full transition-transform ${
+                          selected ? "scale-100 bg-[#EF4423]" : "scale-75 bg-[var(--border-strong)]"
+                        }`}
+                      />
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted">{item.sub}</div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="space-y-1.5 text-xs">
-              <span className="text-secondary">Asset</span>
-              <select
-                value={asset}
-                onChange={(e) => setAsset(e.target.value as "QOR" | "fUSD")}
-                className="input-field w-full rounded-md px-2.5 py-2 text-xs"
-              >
-                <option value="QOR">Native QOR (18 dec)</option>
-                <option value="fUSD">Testnet fUSD (6 dec)</option>
-              </select>
-            </label>
+          {/* Step 2: Large Consumer Amount Input + Quick Presets */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor="merchant-amount" className="text-xs font-semibold text-secondary">
+                Amount to Request
+              </label>
+              <div className="flex items-center gap-1.5">
+                {QUICK_AMOUNTS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setAmountInput(preset)}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition active:scale-95 ${
+                      amountInput === preset
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
+                        : "bg-[var(--bg-elevated)] text-secondary hover:text-primary"
+                    }`}
+                  >
+                    {preset} {asset}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <label className="space-y-1.5 text-xs">
-              <span className="text-secondary">Amount ({asset})</span>
+            <div className="surface-inset flex items-center justify-between rounded-2xl px-4 py-3.5 focus-within:border-[#EF4423] focus-within:ring-2 focus-within:ring-[var(--ring-focus)]">
               <input
+                id="merchant-amount"
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
-                className="input-field w-full rounded-md px-2.5 py-2 font-mono text-xs tabular-nums"
+                inputMode="decimal"
+                placeholder="0.00"
+                className="w-full bg-transparent text-3xl font-bold tracking-tight text-primary outline-none tabular-nums placeholder:text-muted"
               />
-            </label>
-
-            <label className="space-y-1.5 text-xs">
-              <span className="text-secondary">Expiry</span>
-              <select
-                value={expiryHours}
-                onChange={(e) => setExpiryHours(e.target.value)}
-                className="input-field w-full rounded-md px-2.5 py-2 text-xs"
-              >
-                <option value="1">1 Hour</option>
-                <option value="24">24 Hours</option>
-                <option value="168">7 Days</option>
-              </select>
-            </label>
+              <span className="ml-3 shrink-0 rounded-xl bg-[var(--bg-elevated)] px-3 py-1.5 text-sm font-semibold text-primary">
+                {asset}
+              </span>
+            </div>
           </div>
 
-          <div className="surface-inset space-y-3 rounded-lg p-4">
-            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-primary">
-              <span>Encrypt private invoice metadata (QoreSeal · ML-KEM-1024)</span>
-              <input
-                type="checkbox"
-                checked={enableQoreSeal}
-                onChange={(e) => setEnableQoreSeal(e.target.checked)}
-                className="h-4 w-4 accent-white"
-              />
-            </label>
+          {/* Step 3: Expiry Segmented Pills */}
+          <div className="space-y-2.5">
+            <span className="text-xs font-semibold text-secondary">Link Expiration</span>
+            <div className="surface-inset grid grid-cols-3 gap-1 rounded-2xl p-1">
+              {EXPIRY_OPTIONS.map((opt) => {
+                const active = expiryHours === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setExpiryHours(opt.value)}
+                    className={`rounded-xl py-2 text-xs font-semibold transition-all duration-150 ${
+                      active
+                        ? "bg-[var(--bg-surface)] text-primary shadow-sm"
+                        : "text-secondary hover:text-primary"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Step 4: QoreSeal Toggle Switch & Private Metadata */}
+          <div className="surface-inset space-y-4 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-primary shadow-xs">
+                  <Lock className="h-4 w-4 text-[#EF4423]" />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-primary">
+                    Encrypt Invoice Details (QoreSeal)
+                  </div>
+                  <div className="text-[11px] text-muted">
+                    Client-side ML-KEM-1024 · zero plaintext stored on-chain
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={enableQoreSeal}
+                onClick={() => setEnableQoreSeal((v) => !v)}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+                  enableQoreSeal ? "bg-[#EF4423]" : "bg-[var(--border-strong)]"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    enableQoreSeal ? "translate-x-5.5" : "translate-x-0.5"
+                  }`}
+                />
+              </button>
+            </div>
 
             {enableQoreSeal && (
-              <div className="space-y-3 pt-1 text-xs">
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    value={recipientQor}
-                    onChange={(e) => setRecipientQor(e.target.value)}
-                    placeholder="Buyer qor1... address"
-                    className="input-field flex-1 rounded-md px-2.5 py-1.5 font-mono text-xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleCheckKem()}
-                    className="btn-secondary rounded-full px-3 py-1.5 text-xs"
-                  >
-                    Lookup KEM Key
-                  </button>
-                </div>
-                {recipientKemStatus && (
-                  <p className="font-mono text-[11px] text-secondary">{recipientKemStatus}</p>
-                )}
-
+              <div className="animate-pop-in space-y-3 border-t border-hairline pt-3.5 text-xs">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    value={memoTitle}
-                    onChange={(e) => setMemoTitle(e.target.value)}
-                    placeholder="Invoice title"
-                    className="input-field rounded-md px-2.5 py-1.5 text-xs"
-                  />
-                  <input
-                    value={memoRef}
-                    onChange={(e) => setMemoRef(e.target.value)}
-                    placeholder="Order / PO Reference"
-                    className="input-field rounded-md px-2.5 py-1.5 font-mono text-xs"
-                  />
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-medium text-secondary">Invoice Title</span>
+                    <input
+                      value={memoTitle}
+                      onChange={(e) => setMemoTitle(e.target.value)}
+                      placeholder="e.g. Design Retainer"
+                      className="input-field w-full rounded-xl px-3 py-2 text-xs"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[11px] font-medium text-secondary">Reference / Order ID</span>
+                    <input
+                      value={memoRef}
+                      onChange={(e) => setMemoRef(e.target.value)}
+                      placeholder="ORD-2026-001"
+                      className="input-field w-full rounded-xl px-3 py-2 font-mono text-xs"
+                    />
+                  </label>
                 </div>
-                <textarea
-                  rows={2}
-                  value={memoNote}
-                  onChange={(e) => setMemoNote(e.target.value)}
-                  placeholder="Private delivery instructions (never stored plaintext on-chain)"
-                  className="input-field w-full rounded-md px-2.5 py-1.5 text-xs"
-                />
-                <p className="text-[11px] text-muted">
-                  To publish a permanent on-chain ML-KEM-1024 key, run{" "}
-                  <code className="text-secondary">node seal.mjs register &lt;name&gt;</code> via
-                  CLI/SDK (QoreX blocks web-originated key-management txs).
-                </p>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-medium text-secondary">Private Note</span>
+                  <textarea
+                    rows={2}
+                    value={memoNote}
+                    onChange={(e) => setMemoNote(e.target.value)}
+                    placeholder="Private delivery notes (only decryptable by recipient)"
+                    className="input-field w-full rounded-xl px-3 py-2 text-xs"
+                  />
+                </label>
+
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-medium text-secondary">
+                    Recipient QoreChain Address (for ML-KEM-1024 Lookup)
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      value={recipientQor}
+                      onChange={(e) => setRecipientQor(e.target.value)}
+                      placeholder="qor1..."
+                      className="input-field flex-1 rounded-xl px-3 py-2 font-mono text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleCheckKem()}
+                      disabled={checkingKem}
+                      className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs"
+                    >
+                      {checkingKem && <Loader2 className="h-3 w-3 animate-spin" />}
+                      Lookup KEM
+                    </button>
+                  </div>
+                  {recipientKemStatus && (
+                    <p className="animate-pop-in text-[11px] text-secondary">{recipientKemStatus}</p>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -446,84 +589,98 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
           <button
             type="submit"
             disabled={creating || !connection || !merchantInfo?.registered}
-            className="btn-primary w-full rounded-full px-4 py-2.5 text-sm disabled:opacity-40"
+            className="btn-accent inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm disabled:opacity-40"
           >
-            {creating
-              ? "Sealing & Anchoring On-Chain..."
-              : !merchantInfo?.registered
-                ? "Register Merchant Above First"
-                : "Create Payment Link"}
+            {creating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Sealing &amp; Anchoring Payment Link…
+              </>
+            ) : !merchantInfo?.registered ? (
+              "Activate Merchant Vault Above First"
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                Create Payment Link · {amountInput || "0"} {asset}
+              </>
+            )}
           </button>
         </form>
 
-        {/* Shareable Link & QR Output */}
-        <div className="surface-card space-y-4 rounded-xl p-6 lg:col-span-5">
-          <div className="border-b border-hairline pb-3">
-            <h2 className="text-sm font-semibold text-primary">Checkout Link &amp; Proof</h2>
-          </div>
-
+        {/* Right Column: Live Interactive Preview -> Generated Shareable Card */}
+        <div className="lg:sticky lg:top-28 lg:col-span-5">
           {createdInvoiceId ? (
-            <div className="space-y-4 text-xs">
-              <div className="flex justify-center py-1">
-                <QrCodeBox value={checkoutUrl} size={160} />
+            <div className="surface-card animate-pop-in space-y-5 rounded-3xl p-6">
+              <div className="flex items-center justify-between border-b border-hairline pb-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                  <h2 className="text-sm font-bold text-primary">Payment Link Ready</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCreatedInvoiceId(null)}
+                  className="text-xs font-medium text-secondary hover:text-primary"
+                >
+                  New Preview
+                </button>
               </div>
 
-              <div className="surface-inset space-y-1.5 rounded-lg p-3">
-                <div className="text-[11px] text-muted">Checkout URL</div>
+              <div className="flex justify-center rounded-2xl bg-white p-4 shadow-xs">
+                <QrCodeBox value={checkoutUrl} size={168} />
+              </div>
+
+              <div className="surface-inset space-y-1.5 rounded-2xl p-3.5">
+                <div className="text-[11px] font-medium text-muted">Shareable Checkout URL</div>
                 <div className="flex items-center justify-between gap-2">
-                  <code className="truncate font-mono text-primary">{checkoutUrl}</code>
+                  <code className="truncate font-mono text-xs text-primary">{checkoutUrl}</code>
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard?.writeText(checkoutUrl).catch(() => undefined);
                       setCopiedLink(true);
-                      setTimeout(() => setCopiedLink(false), 1400);
+                      setTimeout(() => setCopiedLink(false), 1600);
                     }}
-                    className="btn-secondary shrink-0 rounded p-1.5"
+                    className="btn-secondary inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs"
                   >
                     {copiedLink ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-500 animate-pop-in" />
+                        Copied
+                      </>
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </>
                     )}
                   </button>
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => navigate(`/pay/${createdInvoiceId}`)}
-                  className="btn-primary flex-1 rounded-full px-3 py-2 text-xs"
+                  className="btn-primary inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
                 >
                   Open Checkout
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
                 <a
                   href={getQorexMobileDeepLink(checkoutUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-secondary inline-flex items-center justify-center rounded-full px-3 py-2 text-xs"
+                  className="btn-secondary inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs"
                 >
                   QoreX Mobile ↗
                 </a>
               </div>
 
-              {createdTxHash && (
-                <a
-                  href={`${EXPLORER_BASE_URL}/tx/${createdTxHash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-secondary underline underline-offset-2 hover:text-primary"
-                >
-                  Anchor tx {createdTxHash.slice(0, 12)}… <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-
               {sealedPkg && (
-                <div className="surface-inset space-y-1 rounded-lg p-3">
+                <div className="surface-inset space-y-2 rounded-2xl p-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-secondary">
-                      QoreSeal ({sealedPkg.mode} · {sealedPkg.envelopeBytes}B)
+                    <span className="font-medium text-primary">
+                      QoreSeal Envelope ({sealedPkg.envelopeBytes} B)
                     </span>
                     <button
                       type="button"
@@ -538,8 +695,9 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="text-primary underline underline-offset-2 hover:text-primary"
+                      className="inline-flex items-center gap-1 font-medium text-[#EF4423] hover:underline"
                     >
+                      <Download className="h-3.5 w-3.5" />
                       Export JSON
                     </button>
                   </div>
@@ -548,88 +706,166 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   </div>
                 </div>
               )}
+
+              {createdTxHash && (
+                <a
+                  href={`${EXPLORER_BASE_URL}/tx/${createdTxHash}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-secondary underline underline-offset-2 hover:text-primary"
+                >
+                  View anchor tx {createdTxHash.slice(0, 12)}… <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
             </div>
           ) : (
-            <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-hairline px-6 text-center text-xs text-muted">
-              Generated checkout link, QR code, QoreX Mobile deep-link, and QoreSeal envelope hash
-              will appear here.
+            /* Live Interactive Customer Checkout Preview */
+            <div className="surface-card overflow-hidden rounded-3xl">
+              <div className="h-1.5 w-full bg-[#EF4423]" />
+              <div className="space-y-5 p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <img src="/logo.svg" alt="" width={22} height={22} className="h-5.5 w-5.5 rounded" />
+                    <span className="text-xs font-semibold text-primary">Live Checkout Preview</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-medium text-secondary">
+                    <Clock className="h-3 w-3" />
+                    {expiryLabel}
+                  </span>
+                </div>
+
+                <div className="space-y-1 border-b border-hairline pb-5">
+                  <div className="text-xs font-medium text-muted">
+                    {enableQoreSeal ? memoTitle || "Private Invoice" : "Direct Q-Gate Payment"}
+                  </div>
+                  <div className="text-4xl font-bold tracking-tight text-primary tabular-nums">
+                    {amountInput || "0.00"}{" "}
+                    <span className="text-xl font-semibold text-secondary">{asset}</span>
+                  </div>
+                  {enableQoreSeal && memoRef && (
+                    <div className="font-mono text-[11px] text-muted">Ref: {memoRef}</div>
+                  )}
+                </div>
+
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted">Settlement Security</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      ML-DSA-87 Escrow
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted">Invoice Privacy</span>
+                    <span className="font-medium text-primary">
+                      {enableQoreSeal ? "QoreSeal ML-KEM-1024" : "Public Amount Only"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted">Network</span>
+                    <span className="font-medium text-secondary">QoreChain Diana (9800)</span>
+                  </div>
+                </div>
+
+                <div className="surface-inset rounded-2xl p-3 text-center text-xs text-muted">
+                  Your customer sees this checkout card with one-click payment &amp; QR code.
+                </div>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Invoices Ledger Table */}
-      <section className="surface-card rounded-2xl p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-primary">Invoice Ledger ({invoices.length})</h2>
+      {/* Recent Invoices Ledger */}
+      <section className="surface-card rounded-3xl p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-primary">Recent Payment Links</h2>
+            <p className="text-xs text-muted">
+              {invoices.length} invoice{invoices.length === 1 ? "" : "s"} anchored for your account
+            </p>
+          </div>
         </div>
 
         {invoices.length === 0 ? (
-          <p className="text-xs text-muted">
-            No invoices found for the connected account yet.
-          </p>
+          <div className="surface-inset rounded-2xl py-10 text-center text-xs text-muted">
+            No payment links created yet. Use the composer above to issue your first one.
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-hairline text-[11px] uppercase tracking-wider text-muted">
-                  <th className="py-2.5 pr-4 font-medium">Invoice ID</th>
-                  <th className="py-2.5 pr-4 font-medium">Amount</th>
-                  <th className="py-2.5 pr-4 font-medium">Status</th>
-                  <th className="py-2.5 pr-4 font-medium">QoreSeal Hash</th>
-                  <th className="py-2.5 text-right font-medium">Actions</th>
+                <tr className="border-b border-hairline text-[11px] font-semibold text-muted">
+                  <th className="py-3 pr-4">Invoice ID</th>
+                  <th className="py-3 pr-4">Amount</th>
+                  <th className="py-3 pr-4">Status</th>
+                  <th className="py-3 pr-4">QoreSeal</th>
+                  <th className="py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
                 {invoices.map((inv) => {
                   const statusLabel = INVOICE_STATUS_LABELS[inv.status];
+                  const isPaid = inv.status === 2;
+                  const isOpen = inv.status === 1;
                   return (
-                    <tr key={inv.id} className="hover:bg-[var(--bg-elevated)]">
-                      <td className="py-3 pr-4 font-mono text-primary">
+                    <tr
+                      key={inv.id}
+                      className="transition-colors hover:bg-[var(--bg-elevated)]/60"
+                    >
+                      <td className="py-3.5 pr-4 font-mono text-primary">
                         {inv.id.slice(0, 10)}…{inv.id.slice(-6)}
                       </td>
-                      <td className="py-3 pr-4 font-mono font-medium tabular-nums text-primary">
+                      <td className="py-3.5 pr-4 font-semibold tabular-nums text-primary">
                         {formatAssetAmount(inv.token, inv.amount)}
                       </td>
-                      <td className="py-3 pr-4">
-                        <span className="inline-flex items-center gap-1.5 text-secondary">
+                      <td className="py-3.5 pr-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            isPaid
+                              ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                              : isOpen
+                                ? "bg-amber-500/12 text-amber-600 dark:text-amber-400"
+                                : "bg-[var(--bg-elevated)] text-muted"
+                          }`}
+                        >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              inv.status === 2
+                              isPaid
                                 ? "bg-emerald-500"
-                                : inv.status === 1
-                                  ? "bg-zinc-200"
-                                  : "bg-zinc-600"
+                                : isOpen
+                                  ? "bg-amber-500"
+                                  : "bg-zinc-400"
                             }`}
                           />
                           {statusLabel}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 font-mono text-[11px] text-muted">
+                      <td className="py-3.5 pr-4 font-mono text-[11px] text-muted">
                         {/^0x0+$/.test(inv.encryptedEnvelopeHash)
-                          ? "—"
-                          : `${inv.encryptedEnvelopeHash.slice(0, 12)}…`}
+                          ? "None"
+                          : `${inv.encryptedEnvelopeHash.slice(0, 10)}…`}
                       </td>
-                      <td className="space-x-3 py-3 text-right">
+                      <td className="space-x-2 py-3.5 text-right">
                         <button
                           type="button"
                           onClick={() => navigate(`/pay/${inv.id}`)}
-                          className="text-primary underline decoration-zinc-700 underline-offset-2 hover:text-primary"
+                          className="btn-secondary rounded-full px-3 py-1 text-[11px]"
                         >
                           Checkout
                         </button>
                         <button
                           type="button"
                           onClick={() => navigate(`/verify/${inv.id}`)}
-                          className="text-secondary underline decoration-zinc-700 underline-offset-2 hover:text-primary"
+                          className="btn-secondary rounded-full px-3 py-1 text-[11px]"
                         >
                           Verify
                         </button>
-                        {inv.status === 1 && (
+                        {isOpen && (
                           <button
                             type="button"
                             onClick={() => void handleCancelInvoice(inv.id)}
-                            className="text-red-600 dark:text-red-400 hover:underline"
+                            className="rounded-full px-2.5 py-1 text-[11px] font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
                           >
                             Cancel
                           </button>
