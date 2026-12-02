@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Download,
-  ExternalLink,
-  Globe2,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
+import { Download, ExternalLink } from "lucide-react";
 import type { Hex } from "viem";
 import { useQorePay } from "../context/QorePayContext";
 import {
@@ -41,15 +32,12 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
       setError(null);
       setBusy(true);
       try {
-        // Distinguish between an invoiceId vs txHash:
-        // If prefixed with invoice: or we try invoice lookup when contract is deployed and 0x-prefixed
         if (/^0x[0-9a-fA-F]{64}$/.test(clean)) {
           const invReport = await verifyByInvoiceIdDualRpc(clean as Hex, contractAddress);
           if (invReport.invoicePrimary && invReport.invoicePrimary.status !== 0) {
             setReport(invReport);
             return;
           }
-          // Otherwise check as EVM/native tx hash
           setReport(await verifyByTxHashDualRpc(clean));
         } else if (/^[0-9a-fA-F]{64}$/.test(clean)) {
           setReport(await verifyByTxHashDualRpc(clean));
@@ -89,54 +77,45 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-              <Globe2 className="h-3.5 w-3.5" />
-              Zero Wallet Required · Independent Dual-Node Consensus
-            </div>
-            <h1 className="mt-2 text-2xl font-bold text-white">
-              Q-Gate Public Dual-RPC Proof Verifier
-            </h1>
-            <p className="text-sm text-slate-400">
-              Cross-checks <code className="text-cyan-300">api-testnet.qore.host</code> and{" "}
-              <code className="text-cyan-300">api-testnet-2.qore.host</code> directly from your
-              browser for <code className="text-slate-200">PQCHybridSignature</code>,{" "}
-              <code className="text-slate-200">pqc_hybrid_verify</code>, and invoice finality.
-            </p>
-          </div>
-        </div>
+    <div className="space-y-8">
+      <div className="border-b border-[#1E1E24] pb-5">
+        <h1 className="text-2xl font-semibold text-white">Q-Gate Public Dual-RPC Proof Verifier</h1>
+        <p className="mt-1 text-sm text-zinc-400">
+          Zero wallet required. Queries <code className="text-zinc-200">api-testnet.qore.host</code>{" "}
+          and <code className="text-zinc-200">api-testnet-2.qore.host</code> concurrently to verify
+          block height, <code className="text-zinc-200">PQCHybridSignature</code>,{" "}
+          <code className="text-zinc-200">pqc_hybrid_verify</code>, and invoice finality.
+        </p>
+      </div>
 
+      {/* Search Bar & Live Proof Presets */}
+      <section className="surface-card space-y-4 rounded-xl p-6">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void runVerify(query);
           }}
-          className="flex flex-wrap gap-3"
+          className="flex flex-wrap gap-2.5"
         >
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Paste invoiceId (0x...) or native/EVM txHash (64 hex chars)"
-            className="min-w-[260px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+            className="input-field min-w-[260px] flex-1 rounded-md px-3.5 py-2.5 font-mono text-xs"
           />
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-110 disabled:opacity-50"
+            className="btn-primary rounded-md px-5 py-2.5 text-sm disabled:opacity-50"
           >
-            <Search className="h-4 w-4" />
-            {busy ? "Verifying Across Both Nodes..." : "Verify Dual-RPC"}
+            {busy ? "Verifying..." : "Verify Dual-RPC"}
           </button>
         </form>
 
-        {/* Live Deployed Presets */}
         {(DIANA_DEPLOYMENT.nativeHybridProofTxHash ||
           !/^0x0+$/.test(DIANA_DEPLOYMENT.withdrawWithPqcTxHash)) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-slate-400">Quick-Load Live Testnet Proofs:</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-zinc-500">Live testnet proofs:</span>
             {DIANA_DEPLOYMENT.nativeHybridProofTxHash && (
               <button
                 type="button"
@@ -144,7 +123,7 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.nativeHybridProofTxHash);
                   void runVerify(DIANA_DEPLOYMENT.nativeHybridProofTxHash);
                 }}
-                className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-emerald-200 hover:bg-emerald-500/20"
+                className="btn-secondary rounded-md px-2.5 py-1 text-xs"
               >
                 Native Hybrid Tx
               </button>
@@ -156,9 +135,9 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.withdrawWithPqcTxHash);
                   void runVerify(DIANA_DEPLOYMENT.withdrawWithPqcTxHash);
                 }}
-                className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-cyan-200 hover:bg-cyan-500/20"
+                className="btn-secondary rounded-md px-2.5 py-1 text-xs"
               >
-                PQC Withdraw Tx
+                ML-DSA-87 Withdraw Tx
               </button>
             )}
             {!/^0x0+$/.test(DIANA_DEPLOYMENT.sampleInvoiceId) && (
@@ -168,47 +147,41 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
                   setQuery(DIANA_DEPLOYMENT.sampleInvoiceId);
                   void runVerify(DIANA_DEPLOYMENT.sampleInvoiceId);
                 }}
-                className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-1 text-indigo-200 hover:bg-indigo-500/20"
+                className="btn-secondary rounded-md px-2.5 py-1 text-xs"
               >
-                Sample Settled Invoice
+                Settled Invoice
               </button>
             )}
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <div className="rounded-md border border-red-900/60 bg-red-950/35 px-3.5 py-2 text-xs text-red-200">
             {error}
           </div>
         )}
-      </div>
+      </section>
 
       {report && (
         <div className="space-y-6">
-          {/* Verdict Banner */}
-          <div
-            className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${
-              report.consensusMatched
-                ? "border-emerald-500/50 bg-emerald-500/10"
-                : "border-rose-500/50 bg-rose-500/10"
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              {report.consensusMatched ? (
-                <ShieldCheck className="h-7 w-7 text-emerald-400" />
-              ) : (
-                <ShieldAlert className="h-7 w-7 text-rose-400" />
-              )}
+          {/* Verdict Row */}
+          <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
+            <div className="flex items-start gap-3">
+              <span
+                className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
+                  report.consensusMatched ? "bg-emerald-500" : "bg-red-500"
+                }`}
+              />
               <div>
-                <div className="text-base font-bold text-white">
+                <div className="text-sm font-semibold text-white">
                   {report.consensusMatched
                     ? "Dual-RPC Consensus Verified Across Both Independent Diana Nodes"
                     : "Verification Discrepancy / Not Found"}
                 </div>
-                <div className="text-xs text-slate-300">
+                <div className="mt-0.5 font-mono text-xs text-zinc-400">
                   {report.mismatchReasons.length > 0
                     ? report.mismatchReasons.join(" · ")
-                    : `Checked ${report.queryType} at ${report.checkedAtIso}`}
+                    : `${report.queryType} · checked ${report.checkedAtIso}`}
                 </div>
               </div>
             </div>
@@ -216,114 +189,117 @@ export function VerifierPage({ initialQuery = "" }: { initialQuery?: string }) {
             <button
               type="button"
               onClick={downloadJsonProof}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-100 hover:border-cyan-500"
+              className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
-              Download JSON Proof
+              Export JSON Proof
             </button>
           </div>
 
-          {/* Side-by-Side Nodes */}
-          <div className="grid gap-4 md:grid-cols-2">
+          {/* Side-by-Side Node Telemetry */}
+          <div className="surface-card grid divide-y divide-[#1E1E24] rounded-xl md:grid-cols-2 md:divide-x md:divide-y-0">
             {[report.primaryNode, report.secondaryNode].map((node, i) => (
-              <div key={i} className="glass-panel rounded-2xl p-5 space-y-2 text-xs">
+              <div key={i} className="space-y-2 p-5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-white">{node.nodeLabel}</span>
-                  {node.reachable ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Reachable
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-rose-300">
-                      <XCircle className="h-3.5 w-3.5" /> {node.error ?? "Offline"}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        node.reachable ? "bg-emerald-500" : "bg-red-500"
+                      }`}
+                    />
+                    {node.reachable ? "Online" : node.error ?? "Offline"}
+                  </span>
                 </div>
-                <div className="font-mono text-slate-400">REST: {node.restUrl}</div>
-                <div className="font-mono text-slate-400">EVM: {node.evmRpcUrl}</div>
-                <div className="font-mono text-slate-200">
-                  Height: #{node.height?.toLocaleString() ?? "?"} · EVM Block: #
-                  {node.evmBlockNumber?.toLocaleString() ?? "?"}
+                <div className="font-mono text-[11px] text-zinc-500">REST · {node.restUrl}</div>
+                <div className="font-mono text-[11px] text-zinc-500">EVM · {node.evmRpcUrl}</div>
+                <div className="pt-1 font-mono tabular-nums text-zinc-200">
+                  Cosmos #{node.height?.toLocaleString() ?? "—"} · EVM #
+                  {node.evmBlockNumber?.toLocaleString() ?? "—"}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Transaction Details */}
+          {/* Transaction Inspection */}
           {report.txPrimary && (
-            <div className="glass-panel rounded-2xl p-6 space-y-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-white">
-                  Transaction Cryptographic Inspection ({report.txPrimary.kind})
+            <div className="surface-card space-y-4 rounded-xl p-6 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E1E24] pb-3">
+                <h2 className="text-sm font-semibold text-white">
+                  Transaction Inspection ({report.txPrimary.kind})
                 </h2>
                 <a
                   href={`${EXPLORER_BASE_URL}/tx/${report.txPrimary.hash}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-cyan-300 underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-zinc-300 underline hover:text-white"
                 >
-                  Open in explore.qore.network <ExternalLink className="h-3 w-3" />
+                  explore.qore.network <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                  <div className="text-slate-400">Execution Status</div>
-                  <div className="mt-1 font-semibold text-emerald-300">
-                    {report.txPrimary.success ? "SUCCESS (code 0)" : "FAILED"} · Block #
+              <dl className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <dt className="text-zinc-500">Execution Status</dt>
+                  <dd className="mt-1 font-mono text-zinc-100">
+                    {report.txPrimary.success ? "SUCCESS (code 0)" : "FAILED"} · #
                     {report.txPrimary.height}
-                  </div>
+                  </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                  <div className="text-slate-400">PQCHybridSignature Extension</div>
-                  <div className="mt-1 font-mono text-slate-100">
+                <div>
+                  <dt className="text-zinc-500">PQCHybridSignature Extension</dt>
+                  <dd className="mt-1 font-mono text-zinc-100">
                     {report.txPrimary.pqcHybridPresent
                       ? `Present (${report.txPrimary.pqcSignatureBytes} / ${MLDSA87_SIG_BYTES} B)`
-                      : "Not Applicable (EVM Lane Tx)"}
-                  </div>
+                      : "N/A (EVM Lane Tx)"}
+                  </dd>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-                  <div className="text-slate-400">pqc_hybrid_verify Event</div>
-                  <div className="mt-1 font-semibold text-emerald-300">
+                <div>
+                  <dt className="text-zinc-500">pqc_hybrid_verify Event</dt>
+                  <dd className="mt-1 font-mono text-emerald-400">
                     {report.txPrimary.pqcHybridVerifiedEvent
                       ? `verified (${report.txPrimary.pqcVerifiedAddress ?? ""})`
                       : report.txPrimary.kind === "evm-tx"
-                        ? "Protected by EVM Window / Contract Precompile"
+                        ? "Protected by EVM Window / Precompile"
                         : "Not emitted"}
-                  </div>
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
           )}
 
-          {/* Invoice Details */}
+          {/* Invoice Consensus Snapshot */}
           {report.invoicePrimary && (
-            <div className="glass-panel rounded-2xl p-6 space-y-3 text-xs">
-              <h2 className="text-base font-semibold text-white">
+            <div className="surface-card space-y-4 rounded-xl p-6 text-xs">
+              <h2 className="border-b border-[#1E1E24] pb-3 text-sm font-semibold text-white">
                 On-Chain Invoice Consensus Snapshot
               </h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <span className="text-slate-400">Status: </span>
-                  <b className="text-emerald-300">
+                  <dt className="text-zinc-500">Status</dt>
+                  <dd className="mt-1 font-medium text-emerald-400">
                     {INVOICE_STATUS_LABELS[report.invoicePrimary.status]}
-                  </b>
+                  </dd>
                 </div>
                 <div>
-                  <span className="text-slate-400">Amount: </span>
-                  <b className="text-white">
+                  <dt className="text-zinc-500">Amount</dt>
+                  <dd className="mt-1 font-mono font-medium tabular-nums text-white">
                     {formatAssetAmount(report.invoicePrimary.token, report.invoicePrimary.amount)}
-                  </b>
+                  </dd>
                 </div>
-                <div className="font-mono">
-                  <span className="text-slate-400">Merchant: </span>
-                  {report.invoicePrimary.merchant}
+                <div>
+                  <dt className="text-zinc-500">Merchant</dt>
+                  <dd className="mt-1 break-all font-mono text-zinc-200">
+                    {report.invoicePrimary.merchant}
+                  </dd>
                 </div>
-                <div className="font-mono">
-                  <span className="text-slate-400">QoreSeal Hash: </span>
-                  {report.invoicePrimary.encryptedEnvelopeHash}
+                <div>
+                  <dt className="text-zinc-500">QoreSeal Hash</dt>
+                  <dd className="mt-1 break-all font-mono text-zinc-400">
+                    {report.invoicePrimary.encryptedEnvelopeHash}
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </div>
           )}
         </div>

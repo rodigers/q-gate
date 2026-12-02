@@ -1,17 +1,6 @@
 import { useState } from "react";
 import { formatEther, formatUnits } from "viem";
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  Lock,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  Wallet,
-} from "lucide-react";
+import { Check, Copy, ExternalLink, RefreshCw } from "lucide-react";
 import { useQorePay } from "../context/QorePayContext";
 import { shortAddress } from "../lib/bech32";
 import { EXPLORER_BASE_URL, FUSD_DECIMALS } from "../lib/contract";
@@ -28,7 +17,7 @@ function CopyChip({ label, value }: { label: string; value: string }) {
   const onCopy = () => {
     navigator.clipboard?.writeText(value).catch(() => undefined);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    setTimeout(() => setCopied(false), 1400);
   };
 
   return (
@@ -36,14 +25,14 @@ function CopyChip({ label, value }: { label: string; value: string }) {
       type="button"
       onClick={onCopy}
       title={`Copy ${value}`}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0D1322] px-2.5 py-1 text-xs font-mono text-slate-200 transition hover:border-[#22D3EE]/60 hover:text-cyan-200"
+      className="inline-flex items-center gap-1.5 rounded-md border border-[#232329] bg-[#111114] px-2.5 py-1 text-xs font-mono text-zinc-200 transition hover:border-zinc-600 hover:text-white"
     >
-      <span className="text-[10px] uppercase tracking-wider text-slate-400">{label}</span>
-      <span>{shortAddress(value, 7, 5)}</span>
+      <span className="text-[10px] uppercase tracking-wider text-zinc-500">{label}</span>
+      <span>{shortAddress(value, 6, 4)}</span>
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-emerald-400" />
+        <Check className="h-3 w-3 text-emerald-400" />
       ) : (
-        <Copy className="h-3.5 w-3.5 text-slate-400" />
+        <Copy className="h-3 w-3 text-zinc-500" />
       )}
     </button>
   );
@@ -67,8 +56,8 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
 
   const navItems = [
     { path: "/", label: "Overview" },
-    { path: "/merchant", label: "Merchant Portal" },
-    { path: "/vault", label: "Quantum Vault & Q-Day Sim" },
+    { path: "/merchant", label: "Merchant" },
+    { path: "/vault", label: "Vault" },
     { path: "/verify", label: "Dual-RPC Verifier" },
   ];
 
@@ -79,46 +68,33 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
     typeof window !== "undefined" ? getQorexMobileDeepLink(window.location.href) : "";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070B14]/90 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Brand + Nav */}
-          <div className="flex flex-wrap items-center gap-5">
+    <header className="sticky top-0 z-40 border-b border-[#232329] bg-[#09090B]/92 backdrop-blur-md">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Primary Nav Row */}
+        <div className="flex h-15 items-center justify-between gap-4">
+          <div className="flex items-center gap-7">
             <button
               type="button"
               onClick={() => navigate("/")}
               className="flex items-center gap-2.5 text-left"
             >
-              <img
-                src="/logo.svg"
-                alt="Q-Gate Logo"
-                width={38}
-                height={38}
-                className="h-9.5 w-9.5 rounded-xl shadow-lg shadow-[#22D3EE]/10"
-              />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold tracking-tight text-white">Q-Gate</span>
-                  <span className="rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-200">
-                    qorechain-diana · 9800
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  Post-Quantum Payment Gateway on QoreChain
-                </p>
-              </div>
+              <img src="/logo.svg" alt="Q-Gate" width={28} height={28} className="h-7 w-7" />
+              <span className="text-[15px] font-semibold tracking-tight text-white">Q-Gate</span>
+              <span className="hidden rounded border border-[#27272A] bg-[#141418] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
+                diana · 9800
+              </span>
             </button>
 
-            <nav className="flex flex-wrap items-center gap-1">
+            <nav className="flex items-center gap-1">
               {navItems.map((item) => (
                 <button
                   key={item.path}
                   type="button"
                   onClick={() => navigate(item.path)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-md px-3 py-1.5 text-[13px] transition ${
                     isActive(item.path)
-                      ? "bg-[#22D3EE]/15 text-[#22D3EE] ring-1 ring-[#22D3EE]/40"
-                      : "text-slate-300 hover:bg-[#0D1322] hover:text-white"
+                      ? "bg-[#18181C] font-medium text-white"
+                      : "text-zinc-400 hover:bg-[#131317] hover:text-zinc-200"
                   }`}
                 >
                   {item.label}
@@ -127,27 +103,25 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
             </nav>
           </div>
 
-          {/* Wallet Connect */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             {!connection ? (
               <button
                 type="button"
                 onClick={connect}
                 disabled={connecting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#22D3EE] to-[#8B5CF6] px-4 py-2 text-xs font-semibold text-[#070B14] shadow-lg shadow-[#22D3EE]/20 transition hover:brightness-110 disabled:opacity-60"
+                className="btn-primary rounded-md px-3.5 py-1.5 text-[13px] disabled:opacity-50"
               >
-                <Wallet className="h-4 w-4" />
-                {connecting ? "Connecting QoreX..." : "Connect QoreX"}
+                {connecting ? "Connecting..." : "Connect QoreX"}
               </button>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <CopyChip label="QOR" value={connection.qorAddress} />
                 <CopyChip label="EVM" value={connection.evmAddress} />
                 <button
                   type="button"
                   onClick={() => void refreshPosture()}
-                  title="Refresh balances & quantum posture"
-                  className="rounded-lg border border-slate-700/80 bg-[#0D1322] p-1.5 text-slate-300 transition hover:border-[#22D3EE]/60 hover:text-white"
+                  title="Refresh account posture"
+                  className="rounded-md border border-[#232329] bg-[#111114] p-1.5 text-zinc-400 transition hover:border-zinc-600 hover:text-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
@@ -156,104 +130,89 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
           </div>
         </div>
 
-        {/* Live Quantum Posture Bar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/90 bg-[#0D1322]/90 px-3 py-2 text-xs">
+        {/* Posture & Wallet Status Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1B1B20] py-2 text-xs">
           {connection ? (
             <>
-              <div className="flex flex-wrap items-center gap-3">
-                {/* ML-DSA-87 Status */}
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
-                    connection.hasPqcKey
-                      ? "border border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                      : "border border-amber-500/40 bg-amber-500/10 text-amber-300"
-                  }`}
-                >
-                  {connection.hasPqcKey ? (
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                  ) : (
-                    <ShieldAlert className="h-3.5 w-3.5" />
-                  )}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      connection.hasPqcKey ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
                   ML-DSA-87:{" "}
-                  {connection.hasPqcKey
-                    ? `Registered (${connection.pqcPubkeyBytes.toLocaleString()} B${
-                        connection.pqcPossessionProven ? ", Proven" : ""
-                      })`
-                    : "Not Registered"}
+                  <span className="font-mono text-zinc-200">
+                    {connection.hasPqcKey
+                      ? `Active (${connection.pqcPubkeyBytes.toLocaleString()}B)`
+                      : "Unregistered"}
+                  </span>
                 </span>
 
-                {/* EVM Window Status */}
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
-                    connection.evmWindow?.live
-                      ? "border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE]"
-                      : "border border-slate-600/60 bg-slate-800/80 text-slate-300"
-                  }`}
-                >
-                  <Lock className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      connection.evmWindow?.live ? "bg-emerald-500" : "bg-zinc-500"
+                    }`}
+                  />
                   EVM Window:{" "}
-                  {connection.evmWindow?.live
-                    ? `Open · ${connection.evmWindow.remainingTxs.toString()} txs / ${connection.evmWindow.remainingBlocks.toString()} blks`
-                    : connection.evmWindow?.found
-                      ? "Expired / Exhausted"
-                      : "Closed"}
+                  <span className="font-mono text-zinc-200">
+                    {connection.evmWindow?.live
+                      ? `${connection.evmWindow.remainingTxs.toString()} txs / ${connection.evmWindow.remainingBlocks.toString()} blks`
+                      : connection.evmWindow?.found
+                        ? "Exhausted"
+                        : "Closed"}
+                  </span>
                 </span>
 
-                {/* Balances */}
-                <span className="font-mono text-slate-300">
-                  <b className="text-white">
-                    {Number(formatEther(qorWei)).toLocaleString("en-US", {
-                      maximumFractionDigits: 4,
-                    })}
-                  </b>{" "}
-                  QOR ·{" "}
-                  <b className="text-[#22D3EE]">
-                    {Number(formatUnits(fusdUnits, FUSD_DECIMALS)).toLocaleString("en-US", {
-                      maximumFractionDigits: 2,
-                    })}
-                  </b>{" "}
-                  fUSD
+                <span className="font-mono tabular-nums text-zinc-200">
+                  {Number(formatEther(qorWei)).toLocaleString("en-US", {
+                    maximumFractionDigits: 4,
+                  })}{" "}
+                  <span className="text-zinc-500">QOR</span>
+                  <span className="mx-2 text-zinc-700">/</span>
+                  {Number(formatUnits(fusdUnits, FUSD_DECIMALS)).toLocaleString("en-US", {
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  <span className="text-zinc-500">fUSD</span>
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => void dispatchHybridProof("Q-Gate: Hybrid ML-DSA-87 Live Proof")}
-                  disabled={sendingProof}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#8B5CF6]/50 bg-[#8B5CF6]/15 px-3 py-1 font-medium text-violet-200 transition hover:bg-[#8B5CF6]/25 disabled:opacity-50"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[#22D3EE]" />
-                  {sendingProof ? "Signing Hybrid Tx..." : "Send Hybrid-Signed Proof Tx"}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => void dispatchHybridProof("Q-Gate: Hybrid ML-DSA-87 Live Proof")}
+                disabled={sendingProof}
+                className="btn-secondary rounded-md px-2.5 py-1 text-xs disabled:opacity-50"
+              >
+                {sendingProof ? "Signing Hybrid Tx..." : "Send Hybrid-Signed Proof Tx"}
+              </button>
             </>
           ) : (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2 text-slate-300">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 text-zinc-400">
               <div className="flex items-center gap-2">
                 <span
-                  className={`inline-block h-2 w-2 rounded-full ${
-                    qorexDetected ? "bg-emerald-400" : "bg-amber-400"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    qorexDetected ? "bg-emerald-500" : "bg-zinc-500"
                   }`}
                 />
                 {qorexDetected ? (
-                  <span>QoreX detected. Connect to view live ML-DSA-87 posture &amp; EVM window.</span>
+                  <span>QoreX ready. Connect to inspect live ML-DSA-87 key &amp; EVM window.</span>
                 ) : (
                   <span>
-                    QoreX not detected in this browser.{" "}
+                    QoreX not detected.{" "}
                     <a
                       href={QOREX_DOWNLOAD_URLS.chrome}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#22D3EE] underline hover:text-cyan-300"
+                      className="text-zinc-200 underline underline-offset-2 hover:text-white"
                     >
-                      Install QoreX Extension
+                      Install extension
                     </a>{" "}
-                    or verify proofs wallet-free on{" "}
+                    or inspect proofs wallet-free in{" "}
                     <button
                       type="button"
                       onClick={() => navigate("/verify")}
-                      className="text-violet-300 underline hover:text-violet-200"
+                      className="text-zinc-200 underline underline-offset-2 hover:text-white"
                     >
                       Dual-RPC Verifier
                     </button>
@@ -266,47 +225,45 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
                   href={mobileDeepLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#070B14] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-[#22D3EE]/50 hover:text-cyan-200"
+                  className="font-mono text-[11px] text-zinc-400 underline underline-offset-2 hover:text-zinc-200"
                 >
-                  <Smartphone className="h-3.5 w-3.5 text-[#22D3EE]" />
-                  Open in QoreX Mobile
+                  Open in QoreX Mobile ↗
                 </a>
               )}
             </div>
           )}
         </div>
 
-        {/* Notifications */}
+        {/* Inline Alerts */}
         {connectError && (
-          <div className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200">
+          <div className="mb-2 rounded-md border border-red-900/60 bg-red-950/40 px-3 py-1.5 text-xs text-red-200">
             {connectError}
           </div>
         )}
         {proofError && (
-          <div className="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-200">
-            Hybrid Proof Tx Error: {proofError}
+          <div className="mb-2 rounded-md border border-red-900/60 bg-red-950/40 px-3 py-1.5 text-xs text-red-200">
+            Hybrid Proof Error: {proofError}
           </div>
         )}
         {lastHybridProof && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-900/60 bg-emerald-950/35 px-3 py-1.5 text-xs text-emerald-200">
             <span>
-              Native Hybrid Proof Confirmed (secp256k1 + ML-DSA-87 · shield:{" "}
-              <b>{lastHybridProof.shield}</b>):{" "}
+              Hybrid Proof Confirmed (shield: <b>{lastHybridProof.shield}</b>) ·{" "}
               <code className="font-mono">{lastHybridProof.txHash}</code>
             </span>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate(`/verify/${lastHybridProof.txHash}`)}
-                className="font-semibold text-[#22D3EE] underline"
+                className="underline underline-offset-2 hover:text-white"
               >
-                Inspect in Dual-RPC Verifier
+                Verify Dual-RPC
               </button>
               <a
                 href={`${EXPLORER_BASE_URL}/tx/${lastHybridProof.txHash}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-emerald-300 underline"
+                className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-white"
               >
                 Explorer <ExternalLink className="h-3 w-3" />
               </a>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-export function QrCodeBox({ value, size = 164 }: { value: string; size?: number }) {
+export function QrCodeBox({ value, size = 160 }: { value: string; size?: number }) {
   const [dataUrl, setDataUrl] = useState<string>("");
 
   useEffect(() => {
@@ -9,7 +9,7 @@ export function QrCodeBox({ value, size = 164 }: { value: string; size?: number 
     QRCode.toDataURL(value, {
       width: size,
       margin: 2,
-      color: { dark: "#e2e8f0", light: "#0b1120" },
+      color: { dark: "#09090B", light: "#FAFAFA" },
     })
       .then((url) => {
         if (active) setDataUrl(url);
@@ -23,10 +23,10 @@ export function QrCodeBox({ value, size = 164 }: { value: string; size?: number 
   if (!dataUrl) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-slate-700/60 bg-slate-900 text-xs text-slate-400"
+        className="flex items-center justify-center rounded-lg border border-[#232329] bg-[#111114] text-xs text-zinc-500"
         style={{ width: size, height: size }}
       >
-        Generating QR...
+        Generating...
       </div>
     );
   }
@@ -34,10 +34,10 @@ export function QrCodeBox({ value, size = 164 }: { value: string; size?: number 
   return (
     <img
       src={dataUrl}
-      alt="Payment Link QR Code"
+      alt="Q-Gate Payment QR Code"
       width={size}
       height={size}
-      className="rounded-xl border border-slate-700/70 shadow-lg"
+      className="rounded-lg border border-[#27272A] bg-white p-1"
     />
   );
 }

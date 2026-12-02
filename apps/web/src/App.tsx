@@ -50,13 +50,17 @@ export function AppShell() {
   }
 
   return (
-    <div className="quantum-grid min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#FAFAFA]">
       <TopBar currentPath={path} navigate={navigate} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{content}</main>
-      <footer className="border-t border-slate-800/70 bg-[#070B14]/85 py-5 text-center text-xs text-slate-500">
-        Q-Gate — Post-Quantum Payment Gateway on QoreChain (powered by{" "}
-        <code className="text-slate-300">QorePayGuard.sol</code>) · qorechain-diana Testnet (EVM
-        9800)
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">{content}</main>
+      <footer className="border-t border-[#1D1D22] py-6 text-xs text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+          <span>
+            Q-Gate — Post-Quantum Payment Gateway on QoreChain (powered by{" "}
+            <code className="text-zinc-300">QorePayGuard.sol</code>)
+          </span>
+          <span className="font-mono">qorechain-diana · EVM 9800</span>
+        </div>
       </footer>
     </div>
   );
