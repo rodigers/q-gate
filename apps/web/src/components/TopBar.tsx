@@ -301,6 +301,22 @@ export function TopBar({ currentPath, navigate }: TopBarProps) {
         </div>
 
         {/* Inline Alerts */}
+        {connection?.laneMismatch && !connection.isMockWallet && (
+          <div className="animate-pop-in mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200">
+            <span>
+              QoreX active account is Cosmos (coin 118) while EVM requires an Ethereum (coin 60)
+              account. Switch to your coin-60 account in QoreX (e.g.{" "}
+              <code className="font-mono">qor1ca6u…a4zx</code>) or use Session Signer.
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              className="font-semibold underline underline-offset-2"
+            >
+              Re-sync QoreX
+            </button>
+          </div>
+        )}
         {connectError && (
           <div className="animate-pop-in mb-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs text-red-600 dark:text-red-300">
             {connectError}

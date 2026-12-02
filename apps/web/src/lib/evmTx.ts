@@ -1,6 +1,7 @@
 import {
   createWalletClient,
   encodeFunctionData,
+  getAddress,
   http,
   type Abi,
   type Address,
@@ -19,10 +20,18 @@ export interface EvmExecutionSignerOptions {
   localMnemonic?: string;
 }
 
+export function isQorexCoin118Error(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? "");
+  return /coin 118|add an ethereum account \(coin 60\)|cannot send on qorechain's evm lane/i.test(
+    msg
+  );
+}
+
 /**
  * Executes a contract write transaction against qorechain-diana (9800).
  * Prefers QoreX EVM provider when eth_sendTransaction is supported, and gracefully
- * supports an in-memory EVM key/mnemonic fallback when QoreX 0.3.x returns unsupported method.
+ * supports an in-memory EVM key/mnemonic fallback when QoreX returns unsupported method
+ * or when the active QoreX account is a Cosmos coin-118 key.
  */
 export async function executeContractWrite(params: {
   publicClient: PublicClient;
@@ -64,14 +73,26 @@ export async function executeContractWrite(params: {
     }
   }
 
-  // 2. Try QoreX EIP-1193 provider (works in QoreX planned profile / future releases)
+  // 2. Try QoreX EIP-1193 provider (synchronizes live active eth_accounts first)
   if (params.signer.evmProvider && params.signer.accountAddress) {
+    let activeFrom = params.signer.accountAddress;
+    try {
+      const liveAccounts = (await params.signer.evmProvider.request({
+        method: "eth_accounts",
+      })) as string[];
+      if (liveAccounts?.[0]) {
+        activeFrom = getAddress(liveAccounts[0]);
+      }
+    } catch {
+      // Keep previously resolved accountAddress
+    }
+
     try {
       const hash = (await params.signer.evmProvider.request({
         method: "eth_sendTransaction",
         params: [
           {
-            from: params.signer.accountAddress,
+            from: activeFrom,
             to: params.contractAddress,
             data,
             value: params.value ? `0x${params.value.toString(16)}` : "0x0",
@@ -82,8 +103,19 @@ export async function executeContractWrite(params: {
       return { hash, signerUsed: "qorex-evm" };
     } catch (err) {
       if (isQorexUnsupportedMethodError(err)) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("qgate:open-session-signer"));
+        }
         throw new Error(
-          "QoreX 0.3.x does not support eth_sendTransaction yet. Expand 'Session EVM Signer' to sign this EVM transaction with your testnet key (requires an open EVM authorization window)."
+          "This QoreX build does not support eth_sendTransaction yet. Use 'Session EVM / ML-DSA-87 Signer' above to sign with your testnet key."
+        );
+      }
+      if (isQorexCoin118Error(err)) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("qgate:open-session-signer"));
+        }
+        throw new Error(
+          "Your active account in QoreX uses a Cosmos (coin 118) key, so QoreX blocks EVM transactions on it. Either switch to your Ethereum (coin 60) account inside QoreX (e.g. qor1ca6u…a4zx) and click Refresh, OR enter your testnet key in 'Session EVM / ML-DSA-87 Signer' above."
         );
       }
       const decoded = decodeEvmError(err, params.abi);

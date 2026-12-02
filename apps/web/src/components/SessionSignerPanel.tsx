@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Hex } from "viem";
 import { useQorePay } from "../context/QorePayContext";
@@ -19,6 +19,13 @@ export function SessionSignerPanel({
   } = useQorePay();
 
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("qgate:open-session-signer", onOpen);
+    return () => window.removeEventListener("qgate:open-session-signer", onOpen);
+  }, []);
+
   const hasLocalSigner = Boolean(sessionPrivateKey || sessionMnemonic || sessionRecoveryCode);
 
   return (

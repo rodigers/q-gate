@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { Address, Hex, PublicClient } from "viem";
+import { getAddress, type Address, type Hex, type PublicClient } from "viem";
+import { qorToEvm } from "../lib/bech32";
 import {
   createQorePublicClient,
   readTokenBalances,
@@ -80,17 +81,63 @@ export function QorePayProvider({ children }: { children: React.ReactNode }) {
 
   const refreshPosture = useCallback(async () => {
     if (!connection) return;
+    let nextQor = connection.qorAddress;
+    let nextEvm = connection.evmAddress;
+    let laneMismatch = connection.laneMismatch;
+
+    try {
+      let nativeDerived: Address | null = null;
+      if (connection.nativeProvider) {
+        const key = await connection.nativeProvider.getKey(connection.chainId);
+        if (key?.bech32Address) {
+          nextQor = key.bech32Address;
+          nativeDerived = qorToEvm(nextQor);
+          nextEvm = nativeDerived;
+        }
+      }
+      if (connection.evmProvider) {
+        const accounts = (await connection.evmProvider.request({
+          method: "eth_accounts",
+        })) as string[];
+        if (accounts?.[0]) {
+          nextEvm = getAddress(accounts[0]);
+        }
+      }
+      laneMismatch = Boolean(nativeDerived && nativeDerived.toLowerCase() !== nextEvm.toLowerCase());
+    } catch {
+      // Keep existing addresses if provider does not answer silently
+    }
+
     const [posture, balances] = await Promise.all([
-      refreshQoreXAccountPosture(connection.qorAddress),
-      readTokenBalances(publicClient, connection.evmAddress).catch(() => ({
+      refreshQoreXAccountPosture(nextQor),
+      readTokenBalances(publicClient, nextEvm).catch(() => ({
         qorWei: 0n,
         fusdUnits: 0n,
       })),
     ]);
-    setConnection((prev) => (prev ? { ...prev, ...posture } : prev));
+    setConnection((prev) =>
+      prev
+        ? {
+            ...prev,
+            qorAddress: nextQor,
+            evmAddress: nextEvm,
+            laneMismatch,
+            ...posture,
+          }
+        : prev
+    );
     setQorWei(balances.qorWei);
     setFusdUnits(balances.fusdUnits);
   }, [connection, publicClient]);
+
+  useEffect(() => {
+    if (!connection || connection.isMockWallet) return;
+    const onFocus = () => {
+      void refreshPosture();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [connection, refreshPosture]);
 
   const connect = useCallback(async () => {
     setConnectError(null);

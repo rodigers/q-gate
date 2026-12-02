@@ -47,6 +47,7 @@ export interface QoreXConnectionState {
   evmProvider: QorexEip1193Provider | null;
   nativeProvider: QorexNativeProvider | null;
   isMockWallet: boolean;
+  laneMismatch?: boolean;
 }
 
 export interface HybridProofResult {
@@ -169,12 +170,14 @@ export async function connectQoreX(
   let evmAddress: Address | null = null;
   let evmChainId: number | null = null;
   let capabilities: readonly string[] = [];
+  let nativeDerivedEvm: Address | null = null;
 
   if (native) {
     await native.enable(QORE_CHAIN_ID_NATIVE);
     const key = await native.getKey(QORE_CHAIN_ID_NATIVE);
     qorAddress = key.bech32Address;
-    evmAddress = qorToEvm(qorAddress);
+    nativeDerivedEvm = qorToEvm(qorAddress);
+    evmAddress = nativeDerivedEvm;
     capabilities = native.capabilities ?? [];
   }
 
@@ -204,6 +207,10 @@ export async function connectQoreX(
     throw new Error("Could not resolve QoreChain unified address from QoreX.");
   }
 
+  const laneMismatch = Boolean(
+    nativeDerivedEvm && nativeDerivedEvm.toLowerCase() !== evmAddress.toLowerCase()
+  );
+
   const posture = await refreshQoreXAccountPosture(qorAddress, restUrl);
   const signArbitrarySupported = hasCapability(native, "signArbitrary");
 
@@ -223,6 +230,7 @@ export async function connectQoreX(
       typeof window !== "undefined" &&
         (window as unknown as { __qorexMock?: unknown }).__qorexMock
     ),
+    laneMismatch,
   };
 }
 
