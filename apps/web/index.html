@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Q-Gate. — Post-Quantum Payment Gateway on QoreChain</title>
+    <title>Q-Gate — Post-Quantum Payment Gateway on QoreChain</title>
     <meta
       name="description"
       content="Non-custodial post-quantum payment links, ML-KEM-1024 encrypted invoicing, and ML-DSA-87 guarded merchant settlement on QoreChain."
     />
-    <meta property="og:title" content="Q-Gate. — Post-Quantum Payment Gateway on QoreChain" />
+    <meta property="og:title" content="Q-Gate — Post-Quantum Payment Gateway on QoreChain" />
     <meta
       property="og:description"
       content="ML-DSA-87 guarded merchant settlement, QoreSeal ML-KEM-1024 encrypted invoicing, and wallet-free Dual-RPC verification on qorechain-diana."
@@ -20,11 +20,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("qgate-theme");
+          if (t === "light") {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.classList.add("light");
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#111112] text-[#F4F4F2] antialiased selection:bg-[#EF4423] selection:text-white">
+  <body class="antialiased selection:bg-[#EF4423] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

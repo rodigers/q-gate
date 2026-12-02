@@ -18,6 +18,7 @@ export interface DeploymentProofRecord {
     solc: string;
     optimizerEnabled: boolean;
     optimizerRuns: number;
+    viaIR: boolean;
     evmVersion: string;
   };
 }
@@ -40,7 +41,8 @@ export const DIANA_DEPLOYMENT: DeploymentProofRecord = {
     solc: "0.8.28",
     optimizerEnabled: true,
     optimizerRuns: 200,
-    evmVersion: "cancun",
+    viaIR: true,
+    evmVersion: "paris",
   },
 };
 

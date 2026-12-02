@@ -15,7 +15,7 @@ Rather than prompting an LLM to generate isolated boilerplate, **Q-Gate** (power
    - Read installed `.d.ts` declarations across `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@qorechain/qorex-types`, `@qorechain/pqc`, and `@qorechain/qorex-wallet-mock` before writing any integration code.
    - Queried live `qorechain-diana` via `@qorechain/qore-cli` (the terminal twin of `@qorechain/mcp`) and direct `eth_call` (with zero `stateOverride`) to verify precompiles, `fUSD` decimals, and dual-node reachability.
 2. **Phase 1 — Smart Contract & Adversarial Test Suite:**
-   - Implemented `contracts/interfaces/IPQCVerify.sol`, `contracts/interfaces/IPQCKeyStatus.sol`, and `contracts/QorePayGuard.sol` (`solc 0.8.28`, `cancun`, optimizer `200`).
+   - Implemented `contracts/interfaces/IPQCVerify.sol`, `contracts/interfaces/IPQCKeyStatus.sol`, and `contracts/QorePayGuard.sol` (`solc 0.8.28`, `evmVersion: "paris"`, `viaIR: true`, optimizer `200`).
    - Verified with 15 Solidity unit/fuzz/adversarial tests (256 fuzz runs) + 2 TypeScript `viem` + real `@qorechain/pqc` ML-DSA-87 byte-parity tests.
 3. **Phase 2 — Client Cryptography & Dual-RPC Libraries:**
    - Implemented `bech32.ts`, `contract.ts`, `qorex.ts`, `qoreseal.ts`, and `dualRpcVerifier.ts` strictly matching verified `.d.ts` contracts.

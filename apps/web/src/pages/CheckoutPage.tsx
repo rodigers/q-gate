@@ -196,7 +196,7 @@ export function CheckoutPage({
 
   if (loading) {
     return (
-      <div className="surface-card mx-auto max-w-xl rounded-xl p-8 text-center text-sm text-zinc-400">
+      <div className="surface-card mx-auto max-w-xl rounded-xl p-8 text-center text-sm text-secondary">
         Loading invoice from qorechain-diana…
       </div>
     );
@@ -205,13 +205,13 @@ export function CheckoutPage({
   if (!invoice || invoice.status === 0) {
     return (
       <div className="surface-card mx-auto max-w-xl space-y-4 rounded-xl p-8 text-center">
-        <h1 className="text-lg font-semibold text-white">Invoice Not Found</h1>
-        <p className="break-all font-mono text-xs text-zinc-500">{normalizedId}</p>
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        <h1 className="text-lg font-semibold text-primary">Invoice Not Found</h1>
+        <p className="break-all font-mono text-xs text-muted">{normalizedId}</p>
+        {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
         <button
           type="button"
           onClick={() => navigate("/merchant")}
-          className="btn-primary rounded-md px-4 py-2 text-xs"
+          className="btn-primary rounded-full px-4 py-2 text-xs"
         >
           Back to Merchant Portal
         </button>
@@ -228,26 +228,26 @@ export function CheckoutPage({
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="surface-card space-y-6 rounded-xl p-6 sm:p-8">
         {/* Stripe-Grade Checkout Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1E1E24] pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <img src="/logo.svg" alt="Q-Gate" width={20} height={20} className="h-5 w-5" />
-              <span className="text-xs font-medium text-zinc-400">Q-Gate Checkout</span>
+              <span className="text-xs font-medium text-secondary">Q-Gate Checkout</span>
               <span className="text-zinc-700">·</span>
-              <span className="font-mono text-xs text-zinc-300">
+              <span className="font-mono text-xs text-secondary">
                 {INVOICE_STATUS_LABELS[invoice.status]}
               </span>
             </div>
-            <div className="text-3xl font-semibold tracking-tight tabular-nums text-white">
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-primary">
               {formatAssetAmount(invoice.token, invoice.amount)}
             </div>
-            <div className="break-all font-mono text-[11px] text-zinc-500">
+            <div className="break-all font-mono text-[11px] text-muted">
               {invoice.id}
             </div>
           </div>
 
           <div className="space-y-1.5 text-right text-xs">
-            <div className="inline-flex items-center gap-1.5 text-zinc-200">
+            <div className="inline-flex items-center gap-1.5 text-primary">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   merchantPqcValid ? "bg-emerald-500" : "bg-amber-500"
@@ -255,7 +255,7 @@ export function CheckoutPage({
               />
               {merchantPqcValid ? "Merchant ML-DSA-87 Verified" : "Unverified PQC Key"}
             </div>
-            <div className="font-mono text-[11px] text-zinc-500">
+            <div className="font-mono text-[11px] text-muted">
               {invoice.status === 1
                 ? `${Math.floor(secondsLeft / 3600)}h ${Math.floor((secondsLeft % 3600) / 60)}m left`
                 : `Status: ${INVOICE_STATUS_LABELS[invoice.status]}`}
@@ -264,14 +264,14 @@ export function CheckoutPage({
         </div>
 
         {/* Merchant Metadata */}
-        <dl className="grid gap-3 rounded-lg border border-[#1E1E24] bg-[#0B0B0E] p-4 text-xs sm:grid-cols-2">
+        <dl className="grid gap-3 rounded-lg border border-hairline bg-[var(--bg-inset)] p-4 text-xs sm:grid-cols-2">
           <div>
-            <dt className="text-zinc-500">Merchant EVM</dt>
-            <dd className="mt-0.5 font-mono text-zinc-200">{shortAddress(invoice.merchant, 10, 8)}</dd>
+            <dt className="text-muted">Merchant EVM</dt>
+            <dd className="mt-0.5 font-mono text-primary">{shortAddress(invoice.merchant, 10, 8)}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Merchant QoreChain</dt>
-            <dd className="mt-0.5 font-mono text-zinc-200">{shortAddress(merchantQor, 10, 8)}</dd>
+            <dt className="text-muted">Merchant QoreChain</dt>
+            <dd className="mt-0.5 font-mono text-primary">{shortAddress(merchantQor, 10, 8)}</dd>
           </div>
         </dl>
 
@@ -279,13 +279,13 @@ export function CheckoutPage({
         {hasSeal && (
           <div className="surface-inset space-y-3 rounded-lg p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold text-white">
+              <h2 className="text-xs font-semibold text-primary">
                 Private Invoice Envelope (QoreSeal · ML-KEM-1024)
               </h2>
               {hashMatched !== null && (
                 <span
                   className={`font-mono text-[11px] ${
-                    hashMatched ? "text-emerald-400" : "text-red-400"
+                    hashMatched ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   {hashMatched ? "keccak256 verified" : "hash mismatch"}
@@ -293,7 +293,7 @@ export function CheckoutPage({
               )}
             </div>
 
-            <div className="break-all font-mono text-[11px] text-zinc-500">
+            <div className="break-all font-mono text-[11px] text-muted">
               Hash: {invoice.encryptedEnvelopeHash}
             </div>
 
@@ -318,26 +318,26 @@ export function CheckoutPage({
                 <button
                   type="button"
                   onClick={handleDecrypt}
-                  className="btn-secondary rounded-md px-3.5 py-1.5 text-xs"
+                  className="btn-secondary rounded-full px-3.5 py-1.5 text-xs"
                 >
                   Decrypt Private Invoice
                 </button>
-                {decryptError && <p className="text-red-400">{decryptError}</p>}
+                {decryptError && <p className="text-red-600 dark:text-red-400">{decryptError}</p>}
               </div>
             ) : (
-              <div className="space-y-2 rounded-md border border-[#27272A] bg-[#111114] p-3.5 text-xs">
-                <div className="flex items-center justify-between font-medium text-white">
+              <div className="space-y-2 rounded-md border border-hairline bg-[var(--bg-elevated)] p-3.5 text-xs">
+                <div className="flex items-center justify-between font-medium text-primary">
                   <span>{decryptedMemo.title}</span>
-                  <span className="font-mono text-zinc-400">{decryptedMemo.orderRef}</span>
+                  <span className="font-mono text-secondary">{decryptedMemo.orderRef}</span>
                 </div>
-                <p className="text-zinc-400">{decryptedMemo.buyerNote}</p>
-                <div className="border-t border-[#1E1E24] pt-2 text-[11px] text-zinc-400">
+                <p className="text-secondary">{decryptedMemo.buyerNote}</p>
+                <div className="border-t border-hairline pt-2 text-[11px] text-secondary">
                   {decryptedMemo.lineItems.map((li, i) => (
                     <div key={i} className="flex justify-between">
                       <span>
                         {li.description} × {li.qty}
                       </span>
-                      <span className="font-mono text-zinc-200">{li.unitPrice}</span>
+                      <span className="font-mono text-primary">{li.unitPrice}</span>
                     </div>
                   ))}
                 </div>
@@ -349,7 +349,7 @@ export function CheckoutPage({
         <SessionSignerPanel />
 
         {error && (
-          <div className="rounded-md border border-red-900/60 bg-red-950/35 px-3.5 py-2 text-xs text-red-200">
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 animate-pop-in">
             {error}
           </div>
         )}
@@ -360,7 +360,7 @@ export function CheckoutPage({
             type="button"
             onClick={() => void handlePayInvoice()}
             disabled={paying || !connection}
-            className="btn-primary w-full rounded-md px-5 py-3 text-sm disabled:opacity-40"
+            className="btn-primary w-full rounded-full px-5 py-3 text-sm disabled:opacity-40"
           >
             {paying
               ? "Submitting Payment..."
@@ -369,9 +369,9 @@ export function CheckoutPage({
                 : "Connect QoreX to Pay"}
           </button>
         ) : invoice.status === 2 ? (
-          <div className="space-y-4 rounded-lg border border-emerald-900/60 bg-emerald-950/20 p-5">
+          <div className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 animate-pop-in">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <div className="flex items-center gap-2 text-sm font-semibold text-primary">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Q-Gate Verifiable Receipt
               </div>
@@ -380,12 +380,12 @@ export function CheckoutPage({
 
             <dl className="grid gap-2 text-xs sm:grid-cols-2">
               <div>
-                <dt className="text-zinc-500">Payer</dt>
-                <dd className="font-mono text-zinc-200">{shortAddress(invoice.payer, 8, 6)}</dd>
+                <dt className="text-muted">Payer</dt>
+                <dd className="font-mono text-primary">{shortAddress(invoice.payer, 8, 6)}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Settled At</dt>
-                <dd className="text-zinc-200">
+                <dt className="text-muted">Settled At</dt>
+                <dd className="text-primary">
                   {new Date(Number(invoice.paidAt) * 1000).toUTCString()}
                 </dd>
               </div>
@@ -396,7 +396,7 @@ export function CheckoutPage({
                 type="button"
                 onClick={() => void handleAnchorHybridReceipt()}
                 disabled={sendingProof || !connection}
-                className="btn-primary rounded-md px-3.5 py-2 text-xs disabled:opacity-40"
+                className="btn-primary rounded-full px-3.5 py-2 text-xs disabled:opacity-40"
               >
                 {sendingProof ? "Signing Hybrid Receipt..." : "Anchor Native Hybrid Receipt"}
               </button>
@@ -404,14 +404,14 @@ export function CheckoutPage({
               <button
                 type="button"
                 onClick={() => navigate(`/verify/${invoice.id}`)}
-                className="btn-secondary rounded-md px-3.5 py-2 text-xs"
+                className="btn-secondary rounded-full px-3.5 py-2 text-xs"
               >
                 Verify on Dual-RPC
               </button>
             </div>
 
             {(payTxHash || hybridReceiptHash) && (
-              <div className="space-y-1 border-t border-emerald-900/40 pt-3 font-mono text-[11px] text-zinc-300">
+              <div className="space-y-1 border-t border-emerald-900/40 pt-3 font-mono text-[11px] text-secondary">
                 {payTxHash && (
                   <div>
                     EVM Pay Tx:{" "}
@@ -419,7 +419,7 @@ export function CheckoutPage({
                       href={`${EXPLORER_BASE_URL}/tx/${payTxHash}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 underline hover:text-white"
+                      className="inline-flex items-center gap-1 underline hover:text-primary"
                     >
                       {payTxHash} <ExternalLink className="h-3 w-3" />
                     </a>
@@ -431,7 +431,7 @@ export function CheckoutPage({
                     <button
                       type="button"
                       onClick={() => navigate(`/verify/${hybridReceiptHash}`)}
-                      className="underline hover:text-white"
+                      className="underline hover:text-primary"
                     >
                       {hybridReceiptHash}
                     </button>

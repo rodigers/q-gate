@@ -267,10 +267,10 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1E1E24] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <h1 className="text-2xl font-semibold text-white">Q-Gate Merchant Portal</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="text-2xl font-semibold text-primary">Q-Gate Merchant Portal</h1>
+          <p className="mt-1 text-sm text-secondary">
             Issue payment links in QOR or fUSD with client-side QoreSeal (ML-KEM-1024) invoice
             encryption.
           </p>
@@ -278,7 +278,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
         <button
           type="button"
           onClick={() => void loadMerchantData()}
-          className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs"
+          className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -288,28 +288,28 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
       <SessionSignerPanel />
 
       {error && (
-        <div className="rounded-md border border-red-900/60 bg-red-950/35 px-4 py-2.5 text-xs text-red-200">
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-700 dark:text-red-300 animate-pop-in">
           {error}
         </div>
       )}
       {statusMsg && (
-        <div className="rounded-md border border-emerald-900/60 bg-emerald-950/30 px-4 py-2.5 font-mono text-xs text-emerald-200">
+        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 font-mono text-xs text-emerald-800 dark:text-emerald-200 animate-pop-in">
           {statusMsg}
         </div>
       )}
 
       {/* Merchant Registration Bar */}
-      <section className="surface-card rounded-xl p-5">
+      <section className="surface-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-sm font-semibold text-white">Merchant Settlement Registration</div>
-            <p className="text-xs text-zinc-400">
-              Verifies <code className="text-zinc-200">pqcKeyStatus (0x...0a02)</code> on-chain and
+            <div className="text-sm font-semibold text-primary">Merchant Settlement Registration</div>
+            <p className="text-xs text-secondary">
+              Verifies <code className="text-primary">pqcKeyStatus (0x...0a02)</code> on-chain and
               binds your default settlement address.
             </p>
           </div>
           {merchantInfo?.registered ? (
-            <div className="flex items-center gap-2 font-mono text-xs text-zinc-200">
+            <div className="flex items-center gap-2 font-mono text-xs text-primary">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Registered · Nonce #{merchantInfo.pqcNonce.toString()} · Payout{" "}
               {merchantInfo.payoutAddress.slice(0, 8)}…{merchantInfo.payoutAddress.slice(-4)}
@@ -326,7 +326,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                 type="button"
                 onClick={() => void handleRegisterMerchant()}
                 disabled={regBusy || !connection}
-                className="btn-primary rounded-md px-3.5 py-1.5 text-xs disabled:opacity-40"
+                className="btn-primary rounded-full px-3.5 py-1.5 text-xs disabled:opacity-40"
               >
                 {regBusy ? "Registering..." : "Register Merchant"}
               </button>
@@ -341,13 +341,13 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
           onSubmit={(e) => void handleCreateInvoice(e)}
           className="surface-card space-y-5 rounded-xl p-6 lg:col-span-7"
         >
-          <div className="border-b border-[#1E1E24] pb-3">
-            <h2 className="text-sm font-semibold text-white">Create Payment Link</h2>
+          <div className="border-b border-hairline pb-3">
+            <h2 className="text-sm font-semibold text-primary">Create Payment Link</h2>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-xs">
-              <span className="text-zinc-400">Asset</span>
+              <span className="text-secondary">Asset</span>
               <select
                 value={asset}
                 onChange={(e) => setAsset(e.target.value as "QOR" | "fUSD")}
@@ -359,7 +359,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <span className="text-zinc-400">Amount ({asset})</span>
+              <span className="text-secondary">Amount ({asset})</span>
               <input
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
@@ -368,7 +368,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <span className="text-zinc-400">Expiry</span>
+              <span className="text-secondary">Expiry</span>
               <select
                 value={expiryHours}
                 onChange={(e) => setExpiryHours(e.target.value)}
@@ -382,7 +382,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
           </div>
 
           <div className="surface-inset space-y-3 rounded-lg p-4">
-            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-zinc-200">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-primary">
               <span>Encrypt private invoice metadata (QoreSeal · ML-KEM-1024)</span>
               <input
                 type="checkbox"
@@ -404,13 +404,13 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   <button
                     type="button"
                     onClick={() => void handleCheckKem()}
-                    className="btn-secondary rounded-md px-3 py-1.5 text-xs"
+                    className="btn-secondary rounded-full px-3 py-1.5 text-xs"
                   >
                     Lookup KEM Key
                   </button>
                 </div>
                 {recipientKemStatus && (
-                  <p className="font-mono text-[11px] text-zinc-400">{recipientKemStatus}</p>
+                  <p className="font-mono text-[11px] text-secondary">{recipientKemStatus}</p>
                 )}
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -434,9 +434,9 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   placeholder="Private delivery instructions (never stored plaintext on-chain)"
                   className="input-field w-full rounded-md px-2.5 py-1.5 text-xs"
                 />
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-muted">
                   To publish a permanent on-chain ML-KEM-1024 key, run{" "}
-                  <code className="text-zinc-300">node seal.mjs register &lt;name&gt;</code> via
+                  <code className="text-secondary">node seal.mjs register &lt;name&gt;</code> via
                   CLI/SDK (QoreX blocks web-originated key-management txs).
                 </p>
               </div>
@@ -446,7 +446,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
           <button
             type="submit"
             disabled={creating || !connection || !merchantInfo?.registered}
-            className="btn-primary w-full rounded-md px-4 py-2.5 text-sm disabled:opacity-40"
+            className="btn-primary w-full rounded-full px-4 py-2.5 text-sm disabled:opacity-40"
           >
             {creating
               ? "Sealing & Anchoring On-Chain..."
@@ -458,8 +458,8 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
 
         {/* Shareable Link & QR Output */}
         <div className="surface-card space-y-4 rounded-xl p-6 lg:col-span-5">
-          <div className="border-b border-[#1E1E24] pb-3">
-            <h2 className="text-sm font-semibold text-white">Checkout Link &amp; Proof</h2>
+          <div className="border-b border-hairline pb-3">
+            <h2 className="text-sm font-semibold text-primary">Checkout Link &amp; Proof</h2>
           </div>
 
           {createdInvoiceId ? (
@@ -469,9 +469,9 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
               </div>
 
               <div className="surface-inset space-y-1.5 rounded-lg p-3">
-                <div className="text-[11px] text-zinc-500">Checkout URL</div>
+                <div className="text-[11px] text-muted">Checkout URL</div>
                 <div className="flex items-center justify-between gap-2">
-                  <code className="truncate font-mono text-zinc-200">{checkoutUrl}</code>
+                  <code className="truncate font-mono text-primary">{checkoutUrl}</code>
                   <button
                     type="button"
                     onClick={() => {
@@ -482,7 +482,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                     className="btn-secondary shrink-0 rounded p-1.5"
                   >
                     {copiedLink ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
@@ -494,7 +494,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                 <button
                   type="button"
                   onClick={() => navigate(`/pay/${createdInvoiceId}`)}
-                  className="btn-primary flex-1 rounded-md px-3 py-2 text-xs"
+                  className="btn-primary flex-1 rounded-full px-3 py-2 text-xs"
                 >
                   Open Checkout
                 </button>
@@ -502,7 +502,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   href={getQorexMobileDeepLink(checkoutUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-secondary inline-flex items-center justify-center rounded-md px-3 py-2 text-xs"
+                  className="btn-secondary inline-flex items-center justify-center rounded-full px-3 py-2 text-xs"
                 >
                   QoreX Mobile ↗
                 </a>
@@ -513,7 +513,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   href={`${EXPLORER_BASE_URL}/tx/${createdTxHash}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-300 underline underline-offset-2 hover:text-white"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-secondary underline underline-offset-2 hover:text-primary"
                 >
                   Anchor tx {createdTxHash.slice(0, 12)}… <ExternalLink className="h-3 w-3" />
                 </a>
@@ -522,7 +522,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
               {sealedPkg && (
                 <div className="surface-inset space-y-1 rounded-lg p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-zinc-400">
+                    <span className="text-secondary">
                       QoreSeal ({sealedPkg.mode} · {sealedPkg.envelopeBytes}B)
                     </span>
                     <button
@@ -538,19 +538,19 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="text-zinc-200 underline underline-offset-2 hover:text-white"
+                      className="text-primary underline underline-offset-2 hover:text-primary"
                     >
                       Export JSON
                     </button>
                   </div>
-                  <div className="truncate font-mono text-[11px] text-zinc-500">
+                  <div className="truncate font-mono text-[11px] text-muted">
                     keccak256: {sealedPkg.envelopeHash}
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-[#232329] px-6 text-center text-xs text-zinc-500">
+            <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-hairline px-6 text-center text-xs text-muted">
               Generated checkout link, QR code, QoreX Mobile deep-link, and QoreSeal envelope hash
               will appear here.
             </div>
@@ -559,20 +559,20 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
       </div>
 
       {/* Invoices Ledger Table */}
-      <section className="surface-card rounded-xl p-6">
+      <section className="surface-card rounded-2xl p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-white">Invoice Ledger ({invoices.length})</h2>
+          <h2 className="text-sm font-semibold text-primary">Invoice Ledger ({invoices.length})</h2>
         </div>
 
         {invoices.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted">
             No invoices found for the connected account yet.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#1E1E24] text-[11px] uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-hairline text-[11px] uppercase tracking-wider text-muted">
                   <th className="py-2.5 pr-4 font-medium">Invoice ID</th>
                   <th className="py-2.5 pr-4 font-medium">Amount</th>
                   <th className="py-2.5 pr-4 font-medium">Status</th>
@@ -580,19 +580,19 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                   <th className="py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1A1A20]">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {invoices.map((inv) => {
                   const statusLabel = INVOICE_STATUS_LABELS[inv.status];
                   return (
-                    <tr key={inv.id} className="hover:bg-[#151519]">
-                      <td className="py-3 pr-4 font-mono text-zinc-200">
+                    <tr key={inv.id} className="hover:bg-[var(--bg-elevated)]">
+                      <td className="py-3 pr-4 font-mono text-primary">
                         {inv.id.slice(0, 10)}…{inv.id.slice(-6)}
                       </td>
-                      <td className="py-3 pr-4 font-mono font-medium tabular-nums text-white">
+                      <td className="py-3 pr-4 font-mono font-medium tabular-nums text-primary">
                         {formatAssetAmount(inv.token, inv.amount)}
                       </td>
                       <td className="py-3 pr-4">
-                        <span className="inline-flex items-center gap-1.5 text-zinc-300">
+                        <span className="inline-flex items-center gap-1.5 text-secondary">
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
                               inv.status === 2
@@ -605,7 +605,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                           {statusLabel}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 font-mono text-[11px] text-zinc-500">
+                      <td className="py-3 pr-4 font-mono text-[11px] text-muted">
                         {/^0x0+$/.test(inv.encryptedEnvelopeHash)
                           ? "—"
                           : `${inv.encryptedEnvelopeHash.slice(0, 12)}…`}
@@ -614,14 +614,14 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                         <button
                           type="button"
                           onClick={() => navigate(`/pay/${inv.id}`)}
-                          className="text-zinc-200 underline decoration-zinc-700 underline-offset-2 hover:text-white"
+                          className="text-primary underline decoration-zinc-700 underline-offset-2 hover:text-primary"
                         >
                           Checkout
                         </button>
                         <button
                           type="button"
                           onClick={() => navigate(`/verify/${inv.id}`)}
-                          className="text-zinc-400 underline decoration-zinc-700 underline-offset-2 hover:text-white"
+                          className="text-secondary underline decoration-zinc-700 underline-offset-2 hover:text-primary"
                         >
                           Verify
                         </button>
@@ -629,7 +629,7 @@ export function MerchantPage({ navigate }: { navigate: (path: string) => void })
                           <button
                             type="button"
                             onClick={() => void handleCancelInvoice(inv.id)}
-                            className="text-red-400 hover:underline"
+                            className="text-red-600 dark:text-red-400 hover:underline"
                           >
                             Cancel
                           </button>

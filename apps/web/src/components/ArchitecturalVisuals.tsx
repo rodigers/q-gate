@@ -67,12 +67,12 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Q-Gate Architectural Wireframe Portal"
-      className="h-auto w-full select-none"
+      className="h-auto w-full select-none text-primary"
     >
       {/* Left Colonnade Wing */}
       <g
-        stroke="#F4F4F2"
-        strokeOpacity="0.82"
+        stroke="currentColor"
+        strokeOpacity="0.72"
         strokeWidth="1.35"
         style={{ transform: `translateY(${outerShift * 0.4}px)`, transition: "transform 120ms linear" }}
       >
@@ -84,7 +84,7 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
           className="gate-line"
           style={{ ["--dash-len" as string]: "620", animationDelay: "120ms" }}
         />
-        <line x1="70" y1="124" x2="70" y2="360" strokeOpacity="0.55" />
+        <line x1="70" y1="124" x2="70" y2="360" strokeOpacity="0.45" />
         {[156, 188, 220, 252, 284, 316].map((y, idx) => (
           <line
             key={`l-${y}`}
@@ -92,15 +92,15 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
             y1={y}
             x2="104"
             y2={y}
-            strokeOpacity={idx === 4 ? "0.75" : "0.45"}
+            strokeOpacity={idx === 4 ? "0.65" : "0.35"}
           />
         ))}
       </g>
 
       {/* Right Colonnade Wing */}
       <g
-        stroke="#F4F4F2"
-        strokeOpacity="0.82"
+        stroke="currentColor"
+        strokeOpacity="0.72"
         strokeWidth="1.35"
         style={{ transform: `translateY(${outerShift * 0.4}px)`, transition: "transform 120ms linear" }}
       >
@@ -112,7 +112,7 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
           className="gate-line"
           style={{ ["--dash-len" as string]: "620", animationDelay: "180ms" }}
         />
-        <line x1="390" y1="124" x2="390" y2="360" strokeOpacity="0.55" />
+        <line x1="390" y1="124" x2="390" y2="360" strokeOpacity="0.45" />
         {[156, 188, 220, 252, 284, 316].map((y, idx) => (
           <line
             key={`r-${y}`}
@@ -120,15 +120,15 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
             y1={y}
             x2="424"
             y2={y}
-            strokeOpacity={idx === 4 ? "0.75" : "0.45"}
+            strokeOpacity={idx === 4 ? "0.65" : "0.35"}
           />
         ))}
       </g>
 
       {/* Rear Stepped Crown */}
       <g
-        stroke="#F4F4F2"
-        strokeOpacity="0.7"
+        stroke="currentColor"
+        strokeOpacity="0.6"
         strokeWidth="1.4"
         style={{ transform: `translateY(${outerShift * -0.3}px)`, transition: "transform 120ms linear" }}
       >
@@ -139,7 +139,7 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
         />
         <path
           d="M154 78V48H306V78"
-          strokeOpacity="0.55"
+          strokeOpacity="0.45"
           className="gate-line"
           style={{ ["--dash-len" as string]: "260", animationDelay: "160ms" }}
         />
@@ -147,8 +147,8 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
 
       {/* Primary Monumental Outer Arch */}
       <g
-        stroke="#F4F4F2"
-        strokeWidth="1.7"
+        stroke="currentColor"
+        strokeWidth="1.75"
         style={{ transform: `translateY(${outerShift * 0.15}px)`, transition: "transform 120ms linear" }}
       >
         <path
@@ -158,15 +158,14 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
         />
         <path
           d="M134 360V108H326V360"
-          strokeOpacity="0.9"
+          strokeOpacity="0.85"
           className="gate-line"
           style={{ ["--dash-len" as string]: "720", animationDelay: "140ms" }}
         />
-        {/* Perspective Miters */}
-        <line x1="104" y1="78" x2="174" y2="148" strokeOpacity="0.7" strokeWidth="1.3" />
-        <line x1="356" y1="78" x2="286" y2="148" strokeOpacity="0.7" strokeWidth="1.3" />
-        <line x1="134" y1="360" x2="174" y2="320" strokeOpacity="0.65" strokeWidth="1.3" />
-        <line x1="326" y1="360" x2="286" y2="320" strokeOpacity="0.65" strokeWidth="1.3" />
+        <line x1="104" y1="78" x2="174" y2="148" strokeOpacity="0.65" strokeWidth="1.3" />
+        <line x1="356" y1="78" x2="286" y2="148" strokeOpacity="0.65" strokeWidth="1.3" />
+        <line x1="134" y1="360" x2="174" y2="320" strokeOpacity="0.55" strokeWidth="1.3" />
+        <line x1="326" y1="360" x2="286" y2="320" strokeOpacity="0.55" strokeWidth="1.3" />
       </g>
 
       {/* Inner Post-Quantum Sanctuary Aperture */}
@@ -178,104 +177,71 @@ export function ArchitecturalGateSvg({ scrollOffset = 0 }: { scrollOffset?: numb
           y="148"
           width="112"
           height="172"
-          stroke="#F4F4F2"
-          strokeWidth="1.6"
+          stroke="currentColor"
+          strokeWidth="1.65"
           className="gate-line"
           style={{ ["--dash-len" as string]: "600", animationDelay: "260ms" }}
         />
-        <line x1="174" y1="320" x2="174" y2="360" stroke="#F4F4F2" strokeOpacity="0.45" strokeWidth="1.2" />
-        <line x1="286" y1="320" x2="286" y2="360" stroke="#F4F4F2" strokeOpacity="0.45" strokeWidth="1.2" />
-        <line x1="134" y1="320" x2="326" y2="320" stroke="#F4F4F2" strokeOpacity="0.5" strokeWidth="1.2" />
+        <line x1="174" y1="320" x2="174" y2="360" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+        <line x1="286" y1="320" x2="286" y2="360" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+        <line x1="134" y1="320" x2="326" y2="320" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
       </g>
 
       {/* Ground Datum Hairline */}
-      <line x1="16" y1="360" x2="444" y2="360" stroke="#F4F4F2" strokeOpacity="0.35" strokeWidth="1" />
+      <line x1="16" y1="360" x2="444" y2="360" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1" />
 
       {/* Signature Vermilion Keystone */}
-      <rect x="225" y="143" width="10" height="10" fill="#EF4423" />
+      <rect x="225" y="143" width="10" height="10" rx="2" fill="#EF4423" />
     </svg>
   );
 }
 
-/**
- * Minimalist architectural elevation for Dual-RPC Zero-Trust Verification.
- */
 export function DualRpcMonolithSvg() {
   return (
     <svg
-      viewBox="0 0 520 340"
+      viewBox="0 0 520 330"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Dual-RPC Parallel Verification Architecture"
-      className="h-auto w-full select-none"
+      className="h-auto w-full select-none text-primary"
     >
-      {/* Subtle architectural baseline */}
-      <line x1="24" y1="290" x2="496" y2="290" stroke="#F4F4F2" strokeOpacity="0.25" strokeWidth="1" />
+      <line x1="24" y1="282" x2="496" y2="282" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
 
-      {/* Node 1 Monolith */}
-      <g stroke="#F4F4F2" strokeWidth="1.35">
-        <rect x="52" y="54" width="110" height="236" strokeOpacity="0.9" />
-        <rect x="68" y="72" width="78" height="218" strokeOpacity="0.45" />
-        <line x1="52" y1="112" x2="162" y2="112" strokeOpacity="0.35" />
-        <line x1="52" y1="170" x2="162" y2="170" strokeOpacity="0.6" />
-        <line x1="52" y1="228" x2="162" y2="228" strokeOpacity="0.35" />
-        <line x1="52" y1="54" x2="68" y2="72" strokeOpacity="0.5" />
-        <line x1="162" y1="54" x2="146" y2="72" strokeOpacity="0.5" />
+      {/* Node 1 */}
+      <g stroke="currentColor" strokeWidth="1.35">
+        <rect x="52" y="52" width="110" height="230" rx="8" strokeOpacity="0.85" />
+        <rect x="68" y="70" width="78" height="212" rx="4" strokeOpacity="0.38" />
+        <line x1="52" y1="112" x2="162" y2="112" strokeOpacity="0.28" />
+        <line x1="52" y1="168" x2="162" y2="168" strokeOpacity="0.55" />
+        <line x1="52" y1="224" x2="162" y2="224" strokeOpacity="0.28" />
       </g>
 
-      {/* Node 2 Monolith */}
-      <g stroke="#F4F4F2" strokeWidth="1.35">
-        <rect x="358" y="54" width="110" height="236" strokeOpacity="0.9" />
-        <rect x="374" y="72" width="78" height="218" strokeOpacity="0.45" />
-        <line x1="358" y1="112" x2="468" y2="112" strokeOpacity="0.35" />
-        <line x1="358" y1="170" x2="468" y2="170" strokeOpacity="0.6" />
-        <line x1="358" y1="228" x2="468" y2="228" strokeOpacity="0.35" />
-        <line x1="358" y1="54" x2="374" y2="72" strokeOpacity="0.5" />
-        <line x1="468" y1="54" x2="452" y2="72" strokeOpacity="0.5" />
+      {/* Node 2 */}
+      <g stroke="currentColor" strokeWidth="1.35">
+        <rect x="358" y="52" width="110" height="230" rx="8" strokeOpacity="0.85" />
+        <rect x="374" y="70" width="78" height="212" rx="4" strokeOpacity="0.38" />
+        <line x1="358" y1="112" x2="468" y2="112" strokeOpacity="0.28" />
+        <line x1="358" y1="168" x2="468" y2="168" strokeOpacity="0.55" />
+        <line x1="358" y1="224" x2="468" y2="224" strokeOpacity="0.28" />
       </g>
 
-      {/* Horizontal Consensus Plane */}
-      <line x1="162" y1="170" x2="358" y2="170" stroke="#F4F4F2" strokeOpacity="0.85" strokeWidth="1.35" />
-      <line x1="162" y1="146" x2="358" y2="146" stroke="#F4F4F2" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="3 5" />
-      <line x1="162" y1="194" x2="358" y2="194" stroke="#F4F4F2" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="3 5" />
+      {/* Consensus Plane */}
+      <line x1="162" y1="168" x2="358" y2="168" stroke="currentColor" strokeOpacity="0.75" strokeWidth="1.4" />
+      <line x1="162" y1="144" x2="358" y2="144" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 5" />
+      <line x1="162" y1="192" x2="358" y2="192" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 5" />
 
-      {/* Center Consensus Frame */}
-      <rect x="234" y="144" width="52" height="52" fill="#141414" stroke="#F4F4F2" strokeWidth="1.4" />
-      <rect x="254" y="164" width="12" height="12" fill="#EF4423" />
+      {/* Center Consensus Badge */}
+      <rect x="234" y="142" width="52" height="52" rx="12" fill="var(--bg-surface)" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="254" y="162" width="12" height="12" rx="3" fill="#EF4423" />
 
-      {/* Architectural Labels */}
-      <text
-        x="107"
-        y="314"
-        textAnchor="middle"
-        fill="#A1A1AA"
-        fontSize="10"
-        fontFamily="IBM Plex Mono, monospace"
-        letterSpacing="0.08em"
-      >
-        NODE 01 · PRIMARY
+      <text x="107" y="308" textAnchor="middle" fill="var(--text-secondary)" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="500">
+        Primary Node
       </text>
-      <text
-        x="260"
-        y="314"
-        textAnchor="middle"
-        fill="#F4F4F2"
-        fontSize="10"
-        fontFamily="IBM Plex Mono, monospace"
-        letterSpacing="0.08em"
-      >
-        CONSENSUS MATCH
+      <text x="260" y="308" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">
+        State Hash Match
       </text>
-      <text
-        x="413"
-        y="314"
-        textAnchor="middle"
-        fill="#A1A1AA"
-        fontSize="10"
-        fontFamily="IBM Plex Mono, monospace"
-        letterSpacing="0.08em"
-      >
-        NODE 02 · MIRROR
+      <text x="413" y="308" textAnchor="middle" fill="var(--text-secondary)" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="500">
+        Mirror Node
       </text>
     </svg>
   );

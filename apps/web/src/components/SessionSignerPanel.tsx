@@ -22,15 +22,15 @@ export function SessionSignerPanel({
   const hasLocalSigner = Boolean(sessionPrivateKey || sessionMnemonic || sessionRecoveryCode);
 
   return (
-    <div className="rounded-lg border border-[#232329] bg-[#0F0F12]">
+    <div className="rounded-lg border border-hairline bg-[var(--bg-inset)]">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs text-zinc-300 transition hover:text-white"
+        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs text-secondary transition hover:text-primary"
       >
         <span className="flex items-center gap-2.5">
           <span className="font-medium">Session EVM / ML-DSA-87 Signer</span>
-          <span className="font-mono text-[11px] text-zinc-500">
+          <span className="font-mono text-[11px] text-muted">
             {hasLocalSigner
               ? "In-memory key active"
               : connection?.signArbitrarySupported
@@ -39,15 +39,15 @@ export function SessionSignerPanel({
           </span>
         </span>
         {open ? (
-          <ChevronUp className="h-3.5 w-3.5 text-zinc-500" />
+          <ChevronUp className="h-3.5 w-3.5 text-muted" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+          <ChevronDown className="h-3.5 w-3.5 text-muted" />
         )}
       </button>
 
       {open && (
-        <div className="space-y-3 border-t border-[#1E1E24] px-4 py-3.5 text-xs">
-          <p className="text-[11px] leading-relaxed text-zinc-400">
+        <div className="space-y-3 border-t border-hairline px-4 py-3.5 text-xs">
+          <p className="text-[11px] leading-relaxed text-secondary">
             QoreX 0.3.x supports native <code>signAndBroadcast</code> while EVM{" "}
             <code>eth_sendTransaction</code> and <code>signArbitrary</code> are staged for{" "}
             <code>planned</code> releases. You may load a throwaway testnet key in React memory
@@ -56,7 +56,7 @@ export function SessionSignerPanel({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block space-y-1">
-              <span className="text-[11px] text-zinc-500">EVM Private Key (0x..., optional)</span>
+              <span className="text-[11px] text-muted">EVM Private Key (0x..., optional)</span>
               <input
                 type="password"
                 value={sessionPrivateKey}
@@ -66,7 +66,7 @@ export function SessionSignerPanel({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-[11px] text-zinc-500">Testnet Mnemonic (unified EVM + ML-DSA-87)</span>
+              <span className="text-[11px] text-muted">Testnet Mnemonic (unified EVM + ML-DSA-87)</span>
               <input
                 type="password"
                 value={sessionMnemonic}
@@ -79,7 +79,7 @@ export function SessionSignerPanel({
 
           {showRecoveryCode && (
             <label className="block space-y-1">
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-[11px] text-muted">
                 Or QRC1 PQC Recovery Code (for ML-DSA-87 settlement signing)
               </span>
               <input
@@ -100,7 +100,7 @@ export function SessionSignerPanel({
                 setSessionMnemonic("");
                 setSessionRecoveryCode("");
               }}
-              className="text-[11px] text-zinc-400 underline underline-offset-2 hover:text-white"
+              className="text-[11px] text-secondary underline underline-offset-2 hover:text-primary"
             >
               Clear in-memory session keys
             </button>

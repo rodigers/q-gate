@@ -236,21 +236,21 @@ export function VaultPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1E1E24] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <h1 className="text-2xl font-semibold text-white">
+          <h1 className="text-2xl font-semibold text-primary">
             Q-Gate Quantum Vault &amp; Q-Day Simulator
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Verify live that a compromised classical <code className="text-zinc-200">secp256k1</code>{" "}
-            key is rejected on-chain by <code className="text-zinc-200">pqcVerify (0x...0a01)</code>{" "}
+          <p className="mt-1 text-sm text-secondary">
+            Verify live that a compromised classical <code className="text-primary">secp256k1</code>{" "}
+            key is rejected on-chain by <code className="text-primary">pqcVerify (0x...0a01)</code>{" "}
             while ML-DSA-87 authorized withdrawals settle immediately.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadVaultState()}
-          className="btn-secondary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs"
+          className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -258,32 +258,32 @@ export function VaultPage() {
       </div>
 
       {/* Single Hairline-Divided Balance Bar */}
-      <section className="surface-card grid divide-y divide-[#1E1E24] rounded-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <section className="surface-card grid divide-y divide-[var(--border-hairline)] rounded-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">Guarded QOR</div>
-          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-white">
+          <div className="text-[11px] uppercase tracking-wider text-muted">Guarded QOR</div>
+          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-primary">
             {Number(formatEther(qorBalance)).toLocaleString("en-US", { maximumFractionDigits: 6 })}{" "}
-            <span className="text-xs font-normal text-zinc-500">QOR</span>
+            <span className="text-xs font-normal text-muted">QOR</span>
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">Guarded fUSD</div>
-          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-white">
+          <div className="text-[11px] uppercase tracking-wider text-muted">Guarded fUSD</div>
+          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-primary">
             {Number(formatUnits(fusdBalance, FUSD_DECIMALS)).toLocaleString("en-US", {
               maximumFractionDigits: 2,
             })}{" "}
-            <span className="text-xs font-normal text-zinc-500">fUSD</span>
+            <span className="text-xs font-normal text-muted">fUSD</span>
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">Anti-Replay Nonce</div>
-          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-white">
+          <div className="text-[11px] uppercase tracking-wider text-muted">Anti-Replay Nonce</div>
+          <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-primary">
             #{merchantInfo?.pqcNonce?.toString() ?? "0"}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-500">Default Payout</div>
-          <div className="mt-2 truncate font-mono text-xs text-zinc-300">
+          <div className="text-[11px] uppercase tracking-wider text-muted">Default Payout</div>
+          <div className="mt-2 truncate font-mono text-xs text-secondary">
             {merchantInfo?.registered ? merchantInfo.payoutAddress : "Not registered"}
           </div>
         </div>
@@ -296,23 +296,23 @@ export function VaultPage() {
         {/* LEFT: Classical Attack Simulation */}
         <section className="surface-card flex flex-col justify-between space-y-5 rounded-xl p-6">
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1E1E24] pb-3">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
+            <div className="flex items-center justify-between border-b border-hairline pb-3">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
                 <span className="h-2 w-2 rounded-full bg-red-500" />
                 Classical Key Compromise Simulation
               </span>
-              <span className="font-mono text-[11px] text-zinc-500">0x...0a01</span>
+              <span className="font-mono text-[11px] text-muted">0x...0a01</span>
             </div>
 
-            <p className="text-xs leading-relaxed text-zinc-400">
+            <p className="text-xs leading-relaxed text-secondary">
               Simulates an attacker who stole the merchant&apos;s classical ECDSA key calling{" "}
-              <code className="text-zinc-200">simulateClassicalWithdrawAttempt</code> without an
-              ML-DSA-87 signature. Executed live via <code className="text-zinc-200">eth_call</code>{" "}
-              against <code className="text-zinc-200">qorechain-diana</code>.
+              <code className="text-primary">simulateClassicalWithdrawAttempt</code> without an
+              ML-DSA-87 signature. Executed live via <code className="text-primary">eth_call</code>{" "}
+              against <code className="text-primary">qorechain-diana</code>.
             </p>
 
             <label className="block space-y-1.5 text-xs">
-              <span className="text-zinc-400">Attacker Drain Destination</span>
+              <span className="text-secondary">Attacker Drain Destination</span>
               <input
                 value={attackerAddress}
                 onChange={(e) => setAttackerAddress(e.target.value)}
@@ -324,20 +324,20 @@ export function VaultPage() {
               type="button"
               onClick={() => void handleSimulateClassicalAttack()}
               disabled={simBusy || !contractDeployed}
-              className="w-full rounded-md border border-red-900/70 bg-red-950/40 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-950/70 disabled:opacity-40"
+              className="w-full rounded-full border border-red-500/35 bg-red-500/12 px-4 py-2.5 text-sm font-semibold text-red-700 dark:text-red-300 transition-all hover:bg-red-500/20 active:scale-[0.985] disabled:opacity-40"
             >
               {simBusy ? "Querying On-Chain Precompile..." : "Simulate Compromised Classical Key"}
             </button>
 
             {attackBlockedResult && (
               <div className="surface-inset space-y-1.5 rounded-lg border-red-900/50 p-4 font-mono text-xs">
-                <div className="font-semibold text-red-400">
+                <div className="font-semibold text-red-600 dark:text-red-400">
                   REVERTED · {attackBlockedResult.errorName}
                 </div>
-                <p className="break-words text-[11px] text-zinc-400">
+                <p className="break-words text-[11px] text-secondary">
                   {attackBlockedResult.message}
                 </p>
-                <div className="pt-1 font-sans text-[11px] text-emerald-400">
+                <div className="pt-1 font-sans text-[11px] text-emerald-600 dark:text-emerald-400">
                   Escrow funds remained untouched inside QorePayGuard.sol.
                 </div>
               </div>
@@ -347,24 +347,24 @@ export function VaultPage() {
 
         {/* RIGHT: Post-Quantum Authorized Settlement */}
         <section className="surface-card space-y-4 rounded-xl p-6">
-          <div className="flex items-center justify-between border-b border-[#1E1E24] pb-3">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold text-white">
+          <div className="flex items-center justify-between border-b border-hairline pb-3">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Post-Quantum Authorized Settlement
             </span>
-            <span className="font-mono text-[11px] text-zinc-500">ML-DSA-87 · 4,627 B</span>
+            <span className="font-mono text-[11px] text-muted">ML-DSA-87 · 4,627 B</span>
           </div>
 
-          <p className="text-xs leading-relaxed text-zinc-400">
-            Signs <code className="text-zinc-200">qorechain-msg-v1|qorechain-diana|...</code> with
-            ML-DSA-87, pre-verifies via <code className="text-zinc-200">verifyMessageWithChain</code>,
-            and submits <code className="text-zinc-200">withdrawWithPQC</code>.
+          <p className="text-xs leading-relaxed text-secondary">
+            Signs <code className="text-primary">qorechain-msg-v1|qorechain-diana|...</code> with
+            ML-DSA-87, pre-verifies via <code className="text-primary">verifyMessageWithChain</code>,
+            and submits <code className="text-primary">withdrawWithPQC</code>.
           </p>
 
           <form onSubmit={(e) => void handlePqcWithdraw(e)} className="space-y-3 text-xs">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-zinc-400">Asset</span>
+                <span className="text-secondary">Asset</span>
                 <select
                   value={withdrawAsset}
                   onChange={(e) => setWithdrawAsset(e.target.value as "QOR" | "fUSD")}
@@ -375,7 +375,7 @@ export function VaultPage() {
                 </select>
               </label>
               <label className="space-y-1.5">
-                <span className="text-zinc-400">Amount</span>
+                <span className="text-secondary">Amount</span>
                 <input
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
@@ -385,7 +385,7 @@ export function VaultPage() {
             </div>
 
             <label className="block space-y-1.5">
-              <span className="text-zinc-400">Destination (0x...)</span>
+              <span className="text-secondary">Destination (0x...)</span>
               <input
                 value={withdrawTo}
                 onChange={(e) => setWithdrawTo(e.target.value)}
@@ -397,7 +397,7 @@ export function VaultPage() {
             <button
               type="submit"
               disabled={withdrawBusy || !connection}
-              className="btn-primary w-full rounded-md px-4 py-2.5 text-sm disabled:opacity-40"
+              className="btn-primary w-full rounded-full px-4 py-2.5 text-sm disabled:opacity-40"
             >
               {withdrawBusy
                 ? "Verifying ML-DSA-87 & Settling..."
@@ -406,24 +406,24 @@ export function VaultPage() {
           </form>
 
           {withdrawError && (
-            <div className="rounded-md border border-red-900/60 bg-red-950/35 px-3 py-2 text-xs text-red-200">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 animate-pop-in">
               {withdrawError}
             </div>
           )}
 
           {withdrawResult && (
             <div className="surface-inset space-y-1.5 rounded-lg p-4 text-xs">
-              <div className="font-medium text-emerald-400">
+              <div className="font-medium text-emerald-600 dark:text-emerald-400">
                 ML-DSA-87 Verified On-Chain ({withdrawResult.sigBytes}B · {withdrawResult.signerSource})
               </div>
-              <div className="truncate font-mono text-[11px] text-zinc-500">
+              <div className="truncate font-mono text-[11px] text-muted">
                 {withdrawResult.payload}
               </div>
               <a
                 href={`${EXPLORER_BASE_URL}/tx/${withdrawResult.txHash}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-zinc-200 underline hover:text-white"
+                className="inline-flex items-center gap-1 font-mono text-primary underline hover:text-primary"
               >
                 {withdrawResult.txHash} <ExternalLink className="h-3 w-3" />
               </a>
@@ -434,7 +434,7 @@ export function VaultPage() {
 
       {/* Payout Address Rotation */}
       <section className="surface-card space-y-3 rounded-xl p-6">
-        <h2 className="text-sm font-semibold text-white">
+        <h2 className="text-sm font-semibold text-primary">
           Rotate Settlement Payout Address (ML-DSA-87 Protected)
         </h2>
         <form
@@ -450,18 +450,18 @@ export function VaultPage() {
           <button
             type="submit"
             disabled={rotateBusy || !connection}
-            className="btn-secondary rounded-md px-4 py-2 text-xs disabled:opacity-40"
+            className="btn-secondary rounded-full px-4 py-2 text-xs disabled:opacity-40"
           >
             {rotateBusy ? "Rotating..." : "Sign ML-DSA-87 & Rotate Payout"}
           </button>
         </form>
-        {rotateError && <p className="text-xs text-red-400">{rotateError}</p>}
+        {rotateError && <p className="text-xs text-red-600 dark:text-red-400">{rotateError}</p>}
         {rotateTxHash && (
           <a
             href={`${EXPLORER_BASE_URL}/tx/${rotateTxHash}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs text-emerald-400 underline"
+            className="inline-flex items-center gap-1 font-mono text-xs text-emerald-600 dark:text-emerald-400 underline"
           >
             Payout Rotated: {rotateTxHash} <ExternalLink className="h-3 w-3" />
           </a>
